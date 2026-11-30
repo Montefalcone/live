@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="320" viewBox="0 0 360 320">
+  <defs>
+    <path id="arm" d="M0 0V-4.8 M-1.6-3.8 0-2.6l1.6-1.2"/>
+    <g id="crystal" fill="none" stroke="#fff9ed" stroke-width=".85" stroke-linecap="round">
+      <use href="#arm"/><use href="#arm" transform="rotate(60)"/>
+      <use href="#arm" transform="rotate(120)"/><use href="#arm" transform="rotate(180)"/>
+      <use href="#arm" transform="rotate(240)"/><use href="#arm" transform="rotate(300)"/>
+    </g>
+  </defs>
+  <use href="#crystal" transform="translate(52 48) rotate(13)" opacity=".8"/>
+  <use href="#crystal" transform="translate(243 216) rotate(38) scale(.8)" opacity=".66"/>
+  <g fill="#f1f5f4">
+    <circle cx="181" cy="86" r="1.25" opacity=".63"/>
+    <circle cx="313" cy="138" r="1.1" opacity=".5"/>
+    <circle cx="115" cy="221" r="1.5" opacity=".58"/>
+    <circle cx="28" cy="286" r=".9" opacity=".5"/>
+    <circle cx="289" cy="307" r="1.15" opacity=".65"/>
+  </g>
+</svg>

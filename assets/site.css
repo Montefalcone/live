@@ -95,3 +95,50 @@ main{flex:1;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto
   .christmas .brand { gap: 4px; }
   .christmas .brand::before, .christmas .brand::after { width: 18px; }
 }
+
+.christmas body { isolation: isolate; }
+.christmas .ambient {
+  overflow: hidden;
+  background: #10191d;
+}
+.christmas .ambient .village-backdrop {
+  position: absolute;
+  z-index: -1;
+  inset: -18px;
+  filter: blur(7px);
+  background: linear-gradient(180deg, #08151c98, #0b191fa3 52%, #091419cb),
+    url('./images/montefalcone-notte.webp') center top / cover no-repeat;
+}
+/* Each drift ends exactly one tile lower so the loop has no visible jump. */
+.christmas .ambient::before, .christmas .ambient::after {
+  content: "";
+  position: absolute;
+  inset: -320px -26px 0;
+  background-image: url('./images/neve-leggera.svg');
+  background-size: 360px 320px;
+  opacity: .78;
+  animation: neve-vicina 22s linear -9s infinite;
+}
+.christmas .ambient::before {
+  background-size: 270px 240px;
+  background-position: 84px 30px;
+  opacity: .44;
+  animation: neve-lontana 32s linear -19s infinite;
+}
+@keyframes neve-vicina {
+  0% { transform: translate3d(0,0,0); }
+  50% { transform: translate3d(15px,160px,0); }
+  100% { transform: translate3d(0,320px,0); }
+}
+@keyframes neve-lontana {
+  0% { transform: translate3d(0,0,0); }
+  50% { transform: translate3d(-9px,120px,0); }
+  100% { transform: translate3d(0,240px,0); }
+}
+@media (max-width: 600px) {
+  .christmas .ambient .village-backdrop { background-position: center, 56% top; }
+  .christmas .ambient::before { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .christmas .ambient::before, .christmas .ambient::after { animation: none; }
+}
