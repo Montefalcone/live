@@ -44,8 +44,8 @@ export function reduceMagenta(r,g,b,weight=1) {
   const blueExcess=Math.max(0,b-(.86*g+1))*warm;
   return [r-redExcess*weight,g,b-blueExcess*weight];
 }
-export function applyRoofGlare(destination,glare,frame=null) {
-  if(!glare)return 0;
+export function applyRoofGlare(destination,glare,frame=null,strength=1) {
+  if(!glare || strength<=0)return 0;
   const s=glare.source;
   const live=frame?.width===s.width && frame?.height===s.height && frame.data?.length===s.width*s.height*4 ? frame.data : null;
   let changed=0;
@@ -53,7 +53,7 @@ export function applyRoofGlare(destination,glare,frame=null) {
     const p=glare.offsets[i],q=glare.sources[i],a=destination[p+3]/255;
     if(a<1&&!live)continue;
     const rgb=[0,1,2].map(c=>destination[p+c]*a+(live?.[q+c]??0)*(1-a));
-    const fixed=reduceMagenta(...rgb,glare.weights[i]);
+    const fixed=reduceMagenta(...rgb,glare.weights[i]*strength);
     if(Math.max(...rgb.map((v,c)=>Math.abs(v-fixed[c])))<.5)continue;
     for(let c=0;c<3;c++)destination[p+c]=fixed[c];
     // Flatten against already-masked public video. Never lower existing alpha.

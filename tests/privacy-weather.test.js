@@ -240,3 +240,26 @@ test('partial foreground changes crossfade with constant coverage and matching e
  }
  assert.ok(Math.abs(s.weights(38000).night-.8)<1e-9);
 });
+
+test('November 25 player screenshot selects the overcast afternoon cover at the next check',()=>{
+ const observed=JSON.parse(fs.readFileSync(new URL('./fixtures/weather-scene-20261125.json',import.meta.url)));
+ const selector=createWeatherSelector(catalog.profiles,catalog.samples,catalog.settings);
+ const previous=catalog.profiles.find(profile=>profile.id==='covered-sun-noon');
+ selector.observe(previous.signature,0);
+ selector.observe(observed,29999);
+ assert.equal(selector.diagnostics().profile,previous.id);
+ selector.observe(observed,30000);
+ assert.equal(selector.diagnostics().profile,'overcast-afternoon');
+ assert.equal(selector.weights(38000)['overcast-afternoon'],1);
+});
+
+test('November 30 public frame selects the illuminated cover and returns to ordinary fog after switch-off',()=>{
+ const observed=JSON.parse(fs.readFileSync(new URL('./fixtures/weather-scene-20261130.json',import.meta.url)));
+ const selector=createWeatherSelector(catalog.profiles,catalog.samples,catalog.settings);
+ const old=catalog.profiles.find(p=>p.id==='fog-night-shop-off');
+ selector.observe(old.signature,0);
+ selector.observe(observed,30000);
+ assert.equal(selector.weights(38000).festive,1);
+ selector.observe(old.signature,60000);
+ assert.equal(selector.weights(68000)[old.id],1);
+});

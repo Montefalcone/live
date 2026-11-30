@@ -27,6 +27,14 @@ export function rankWeather(observed, profiles, samples, settings={}) {
     if(!profile.signature || profile.signature.length!==samples.length) continue;
     // The cover belongs to the foreground facades. At night, a foggy/cloudy sky
     // must not keep fog on already clear houses. Use nearby roof and wall evidence.
+    if (profile.lighting === 'red-illuminations') {
+      const redRoofSamples = samples.filter((sample, i) => {
+        if (sample.group !== 'roof' || !observed[i] || observed[i].clipped > .2) return false;
+        const [red, green, blue] = observed[i].rgb;
+        return red > 30 && red > 2 * Math.max(green, blue);
+      });
+      if (redRoofSamples.length < 2) continue;
+    }
     const night=profile.period==='notte';
     const relevant=samples.map((s,i)=>i).filter(i=>
       (samples[i].group!=='shop-light' || profile.lighting) &&
@@ -68,6 +76,7 @@ export function rankWeather(observed, profiles, samples, settings={}) {
 // This interpolates existing photographs, not a physical visibility estimate.
 export function foregroundWeatherWeights(signature, profile, profiles, samples) {
   const fallback = {[profile.id]:1};
+  if (profile.lighting === 'red-illuminations') return fallback;
   const clear = profiles.find(p=>p.id==='night');
   if(profile.period!=='notte' || profile.condition!=='nebbia' || !clear) return fallback;
   const usable = (s) => s && s.rgb?.every(Number.isFinite) && s.clipped<.1;

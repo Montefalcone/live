@@ -1,8 +1,8 @@
-import { createLandscapeController, playbackPresentation } from './interface.js?v=2.28';
-import { CAMERA, SHARE_URL } from './config.js?v=2.28';
-import { createPrivacyLayer } from './privacy.js?v=2.28';
-import { PRIVACY_CALIBRATION } from './privacy-calibration.js?v=2.28';
-import { LivePlayer } from './player.js?v=2.28';
+import { createLandscapeController, playbackPresentation } from './interface.js?v=2.30';
+import { CAMERA, SHARE_URL } from './config.js?v=2.30';
+import { createPrivacyLayer } from './privacy.js?v=2.30';
+import { PRIVACY_CALIBRATION } from './privacy-calibration.js?v=2.30';
+import { LivePlayer } from './player.js?v=2.30';
 
 const $ = id => document.getElementById(id);
 const video = $('liveVideo');
@@ -198,8 +198,12 @@ $('shareButton').addEventListener('click', async () => {
 
 const timeFormatter = new Intl.DateTimeFormat('it-IT', { timeZone: 'Europe/Rome', hour: '2-digit', minute: '2-digit' });
 const dateFormatter = new Intl.DateTimeFormat('it-IT', { timeZone: 'Europe/Rome', weekday: 'short', day: 'numeric', month: 'long' });
+const seasonDate = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Rome', month: '2-digit', day: '2-digit' });
 function updateClock() {
   const now = new Date();
+  const [day, month] = seasonDate.format(now).split('/').map(Number);
+  const festive = month === 12 || (month === 11 && day === 30) || (month === 1 && day <= 6);
+  document.documentElement.classList.toggle('christmas', festive);
   $('localClock').textContent = timeFormatter.format(now);
   $('localClock').dateTime = now.toISOString();
   $('localDate').textContent = dateFormatter.format(now);

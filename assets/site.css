@@ -79,3 +79,19 @@ main{flex:1;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto
 
 /* Corrected still above decoded source frames while loading, paused or stalled. */
 .player-preview{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;pointer-events:none;z-index:1}.player-stage[data-preview=true] .player-preview{display:block}
+
+/* Seasonal ornaments sit inside the header's existing height. */
+.christmas { --accent: #e0c58c; }
+.christmas .brand::before, .christmas .brand::after {
+  content: ""; width: clamp(24px, 4vw, 56px); height: 28px;
+  background: url('./images/rametto-natale.svg') center / contain no-repeat;
+  pointer-events: none;
+}
+.christmas .brand::after { transform: scaleX(-1); }
+.christmas .site-header {
+  border-image: linear-gradient(90deg, transparent, #947b50 30%, #c5a666 50%, #947b50 70%, transparent) 1;
+}
+@media (max-width: 400px) {
+  .christmas .brand { gap: 4px; }
+  .christmas .brand::before, .christmas .brand::after { width: 18px; }
+}
