@@ -21,10 +21,10 @@
   <link rel="manifest" href="./site.webmanifest?v=2.30">
   <link rel="preconnect" href="https://live.webcammontefalconedivalfortore.it">
   <link rel="preload" href="./assets/fonts/Montserrat-variable.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="./assets/site.css?v=2.34">
-  <script type="module" src="./js/interface.js?v=2.30"></script>
+  <link rel="stylesheet" href="./assets/site.css?v=2.36">
+  <script type="module" src="./js/interface.js?v=2.36"></script>
   <script src="./vendor/hls-1.7.3.min.js" defer></script>
-  <script type="module" src="./js/app.js?v=2.30"></script>
+  <script type="module" src="./js/app.js?v=2.36"></script>
 </head>
 <body>
   <a class="skip-link" href="#player">Vai alla webcam</a>
@@ -34,7 +34,22 @@
     <symbol id="i-expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
     <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3m-4 4 4-4 4 4M7 11H4v10h16V11h-3"/></symbol>
   </svg>
-  <div class="ambient" aria-hidden="true"><span class="village-backdrop"></span></div>
+  <div class="ambient" aria-hidden="true">
+    <svg class="paper-grain" width="100%" height="100%" focusable="false">
+      <defs>
+        <svg id="sky-paper" viewBox="140 160 500 300" width="500" height="300" overflow="hidden">
+          <image href="./assets/images/borgo-inverno.webp" width="1774" height="887"/>
+        </svg>
+        <pattern id="paper-repeat" patternUnits="userSpaceOnUse" width="1000" height="600">
+          <use href="#sky-paper"/>
+          <use href="#sky-paper" transform="translate(1000 0) scale(-1 1)"/>
+          <use href="#sky-paper" transform="translate(0 600) scale(1 -1)"/>
+          <use href="#sky-paper" transform="translate(1000 600) scale(-1 -1)"/>
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#paper-repeat)"/>
+    </svg>
+  </div>
   <div class="page-shell">
     <header class="site-header">
       <a class="masthead" href="./" aria-label="Montefalcone di Val Fortore, pagina iniziale">
@@ -46,7 +61,6 @@
     <main>
       <div class="broadcast">
         <div class="intro">
-          <p class="location">Webcam comunale</p>
           <h1>Piazza <span class="camera-name" id="cameraName">Medaglia d’Oro</span></h1>
           <div class="local-time">
             <span class="clock-label">Ora locale</span>
@@ -68,7 +82,7 @@
       </section>
       </div>
       </div>
-      <details class="about" id="aboutVillage"><summary><span class="about-title">Scopri Montefalcone</span><span class="territory">Benevento <b aria-hidden="true">/</b> Campania</span><span class="disclosure-sign" aria-hidden="true">+</span></summary><div class="about-copy"><p><strong>Montefalcone di Val Fortore</strong> è un comune della provincia di Benevento, situato nell'entroterra campano. Con circa 1.250 abitanti, è il comune più alto della provincia e si distingue per il suo patrimonio storico e paesaggistico.</p><p>Di origini normanne, era conosciuto come <em>Mons Falconis</em>, nome probabilmente legato alla famiglia Falcone. Nel corso dei secoli fu governato da diverse famiglie nobili, tra cui i Mansella, i Caracciolo e i Loffredo. Nel 1439 il castello ospitò il re Alfonso d'Aragona.</p><p>Ancora oggi, il borgo conserva la propria identità storica e le tradizioni locali, testimoniando il ricco patrimonio culturale del Fortore.</p></div></details>
+      <details class="about" id="aboutVillage"><summary>Scopri Montefalcone <span aria-hidden="true">+</span></summary><div class="about-copy"><p><strong>Montefalcone di Val Fortore</strong> è un comune della provincia di Benevento, situato nell'entroterra campano. Con circa 1.250 abitanti, è il comune più alto della provincia e si distingue per il suo patrimonio storico e paesaggistico.</p><p>Di origini normanne, era conosciuto come <em>Mons Falconis</em>, nome probabilmente legato alla famiglia Falcone. Nel corso dei secoli fu governato da diverse famiglie nobili, tra cui i Mansella, i Caracciolo e i Loffredo. Nel 1439 il castello ospitò il re Alfonso d'Aragona.</p><p>Ancora oggi, il borgo conserva la propria identità storica e le tradizioni locali, testimoniando il ricco patrimonio culturale del Fortore.</p></div></details>
       <script>
         // Set the initial state once; subsequent user toggles stay under user control.
         document.getElementById('aboutVillage').open = window.matchMedia(

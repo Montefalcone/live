@@ -54,11 +54,12 @@ export function typeTitle(element, reducedMotion, timers = globalThis) {
     if (reducedMotion.removeEventListener) reducedMotion.removeEventListener('change', finish);
     else reducedMotion.removeListener?.(finish);
   }
-  let index = 0;
+  let revealAt = 115;
+  let caretLetter;
   for (const token of text.split(/(\s+)/)) {
     if (/^\s+$/.test(token)) {
       visualText.appendChild(doc.createTextNode(token));
-      index += token.length;
+      revealAt += 105;
       continue;
     }
     const word = doc.createElement('span');
@@ -69,8 +70,15 @@ export function typeTitle(element, reducedMotion, timers = globalThis) {
       letter.textContent = character;
       letter.style.visibility = 'hidden';
       scheduled.push(timers.setTimeout(() => {
-        if (!finished) letter.style.visibility = 'visible';
-      }, 140 + index++ * 48));
+        if (finished) return;
+        if (caretLetter) caretLetter.className = 'typing-letter';
+        letter.style.visibility = 'visible';
+        letter.className = 'typing-letter at-caret';
+        caretLetter = letter;
+      }, revealAt));
+      // A tiny hesitation at capitals and the apostrophe gives each word its cadence.
+      if ("’'".includes(character)) revealAt += 95;
+      else revealAt += character === character.toUpperCase() ? 82 : 54;
       word.appendChild(letter);
     }
     visualText.appendChild(word);
@@ -78,7 +86,7 @@ export function typeTitle(element, reducedMotion, timers = globalThis) {
   element.textContent = '';
   element.appendChild(accessibleText);
   element.appendChild(visualText);
-  scheduled.push(timers.setTimeout(finish, 140 + index * 48));
+  scheduled.push(timers.setTimeout(finish, revealAt + 230));
   doc.addEventListener?.('visibilitychange', finish);
   doc.defaultView?.addEventListener('pagehide', finish);
   doc.defaultView?.addEventListener('resize', finish);

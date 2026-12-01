@@ -19,7 +19,13 @@
 .player-stage[data-state=paused] .player-message h2{margin:0}
 
 /* Fixed text footprint: reveal letters without changing title wrapping. */
-.typing-word{white-space:nowrap}
+.typing-word { white-space: nowrap; }
+.typing-letter { position: relative; }
+.typing-letter.at-caret::after {
+  content: ""; position: absolute; pointer-events: none;
+  left: calc(100% + .035em); bottom: .1em; height: .74em;
+  width: 1px; background: currentColor; opacity: .85;
+}
 @media(prefers-reduced-motion:reduce){.typing-letter{visibility:visible!important}}
 /* Restrict zoom gestures beginning on the player. Native fullscreen remains
    browser-owned; the village text has its own bounded scroll area. */
@@ -33,44 +39,56 @@
 /* Corrected still above decoded source frames while loading, paused or stalled. */
 .player-preview{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;pointer-events:none;z-index:1}.player-stage[data-preview=true] .player-preview{display:block}
 
-/* The engraving is seasonal. The live surface and privacy artwork share their own box. */
+/* Only the paper in the sky of the winter print is visible in this pattern. */
+.paper-grain { display: none; }
+.christmas .paper-grain {
+  position: absolute; inset: 0; display: block; width: 100%; height: 100%;
+  stroke: none; opacity: .88;
+}
 body { isolation: isolate; }
-.christmas .ambient { overflow: hidden; background: #10291f; }
-.christmas .village-backdrop {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, #10271e12 38%, #10271e22 64%, #091e16a6),
-    url('./images/borgo-inverno.webp') center bottom / cover no-repeat;
+.christmas .ambient {
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 7% 66%, #30483b88, transparent 54%),
+    radial-gradient(ellipse at 87% 14%, #31483d55, transparent 46%),
+    linear-gradient(135deg, #10271e, #11281f 52%, #0b1c16);
+}
+.christmas .masthead::after {
+  content: "";
+  width: 43px;
+  height: 24px;
+  margin-left: 2px;
+  background: url('./images/rametto-natale.svg') center / contain no-repeat;
 }
 /* Each drift ends exactly one tile lower so the loop has no visible jump. */
 .christmas .ambient::before, .christmas .ambient::after {
   content: "";
   position: absolute;
+  z-index: 1;
   inset: -320px -26px 0;
   background-image: url('./images/neve-leggera.svg');
-  background-size: 360px 320px;
-  opacity: .28;
+  background-size: 300px 266px;
+  opacity: .55;
   animation: neve-vicina 22s linear -9s infinite;
 }
 .christmas .ambient::before {
-  background-size: 270px 240px;
+  background-size: 240px 212px;
   background-position: 84px 30px;
-  opacity: .13;
+  opacity: .32;
   animation: neve-lontana 32s linear -19s infinite;
 }
 @keyframes neve-vicina {
   0% { transform: translate3d(0,0,0); }
-  50% { transform: translate3d(15px,160px,0); }
-  100% { transform: translate3d(0,320px,0); }
+  50% { transform: translate3d(15px,133px,0); }
+  100% { transform: translate3d(0,266px,0); }
 }
 @keyframes neve-lontana {
   0% { transform: translate3d(0,0,0); }
-  50% { transform: translate3d(-9px,120px,0); }
-  100% { transform: translate3d(0,240px,0); }
+  50% { transform: translate3d(-9px,106px,0); }
+  100% { transform: translate3d(0,212px,0); }
 }
 @media (max-width: 600px) {
-  .christmas .village-backdrop { background-position: center, 51% bottom; }
-  .christmas .ambient::before { display: none; }
+  .christmas .ambient::before { opacity: .22; }
 }
 @media (prefers-reduced-motion: reduce) {
   .christmas .ambient::before, .christmas .ambient::after { animation: none; }
@@ -112,19 +130,14 @@ body { isolation: isolate; }
 main { min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
 .broadcast {
   min-height: 0; container-type: size; display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.45fr);
   gap: clamp(20px, 3.6vw, 64px); align-items: center;
 }
 .intro { display: block; padding: 0; }
-.location {
-  margin: 0 0 22px; color: var(--accent);
-  font: 600 .75rem/1.5 Montserrat, sans-serif;
-  letter-spacing: .15em; text-transform: uppercase;
-  display: flex; align-items: center; gap: 12px;
-}
-.location::before { content: ""; height: 1px; width: 28px; background: currentColor; }
-h1 { font: 400 clamp(44px, 4.9vw, 84px)/.98 var(--serif); letter-spacing: -.055em; }
-h1 .camera-name { display: block; color: var(--accent); font-style: italic; }
+
+
+h1 { font: 400 clamp(32px, 3.2vw, 57px)/1.04 var(--serif); letter-spacing: -.055em; }
+h1 .camera-name { display: block; white-space: nowrap; color: var(--accent); font-style: italic; }
 .local-time {
   display: grid; grid-template-columns: auto 1fr; align-items: baseline;
   text-align: left; gap: 6px 12px; margin-top: clamp(20px, 4vh, 46px);
@@ -151,60 +164,71 @@ h1 .camera-name { display: block; color: var(--accent); font-style: italic; }
 .status-badge { background: #0c1b15d9; font-size: .67rem; letter-spacing: .085em; padding: 7px 10px; }
 .player-toolbar { min-height: 44px; background: #14281f; }
 .quality-label, .live-button { font-size: .75rem; }
-.about {
-  margin: 0; min-width: 0; color: var(--ink);
-  background: linear-gradient(90deg, #0d251cf2, #0d251ce8);
-  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
-}
-.about summary { padding: 12px 18px; gap: 12px; }
-.about summary > span { transform: none; }
-.about-title { margin-right: auto; font: 400 1.25rem/1.2 var(--serif); }
-.about .territory { font: 500 .75rem/1.4 Montserrat, sans-serif; color: var(--muted); }
-.territory b { font-weight: 400; padding: 0 5px; color: var(--accent); }
-.about .disclosure-sign { font: 300 1.25rem/1 Montserrat, sans-serif; color: var(--accent); }
-.about[open]:not([data-expanded=false]) summary > span { transform: none; }
-.about[open]:not([data-expanded=false]) summary > .disclosure-sign { transform: rotate(45deg); }
+.about { margin: 0; min-width: 0; border-top: 1px solid var(--line); }
+.about summary { padding: 9px 0; }
+@media (min-width: 901px) { .about summary { font-size: 11px; } }
 .about .about-copy {
-  max-height: 18vh; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
-  display: block; padding: 0 18px 12px; font-size: .9375rem; line-height: 1.6;
+  max-height: 20vh; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  padding: 0 0 10px; line-height: 1.8;
 }
-.about-copy p { max-width: 77ch; margin: 0 0 .65em; }
+.about-copy p { max-width: 85ch; }
+/* Leave room above and below the picture on short laptop windows. */
+@media (min-width: 901px) and (max-height: 820px) {
+  .page-shell { width: min(1240px, 88%); }
+  h1 { font-size: clamp(29px, 2.8vw, 44px); }
+
+  .local-time { margin-top: 20px; }
+  .player-slot {
+    max-width: calc((100vh - 220px) * 1.77778);
+    max-width: calc((100cqh - clamp(106px, 17vh, 142px)) * 1.77778);
+  }
+}
 @media (max-width: 900px) and (min-height: 501px) {
   .broadcast { display: flex; flex-direction: column; justify-content: center; gap: clamp(12px, 3vh, 26px); }
   .intro { width: 100%; display: flex; flex-direction: row; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; }
-  .location { width: 100%; margin: 0; }
+
   h1 { font-size: clamp(30px, 5vw, 45px); line-height: 1.06; }
   h1 .camera-name { display: inline; }
   .local-time { margin: 0; }
   .player-slot { max-width: calc((100cqh - 148px) * 1.77778); }
+}
+/* Keep the disclosure beside the viewing experience on portrait devices. */
+@media (max-width: 900px) and (orientation: portrait) {
+  main { display: flex; flex-direction: column; }
+  .broadcast {
+    container-type: normal;
+    display: flex; flex-direction: column; justify-content: flex-start;
+    padding-top: clamp(16px, 3vh, 30px); gap: 16px;
+  }
+  .player-slot { max-width: 100%; }
+  .about { margin-top: 12px; }
 }
 @media (max-width: 620px) and (min-height: 501px) {
   .page-shell { width: calc(100% - 32px); padding-bottom: max(12px, env(safe-area-inset-bottom)); }
   .site-header { min-height: 64px; }
   .broadcast { justify-content: flex-start; padding-top: clamp(16px, 4vh, 40px); }
   .intro { display: block; }
-  .location { font-size: .68rem; margin-bottom: 8px; }
-  h1 { font-size: clamp(29px, 8vw, 44px); }
+
+  h1 { font-size: clamp(26px, 6.8vw, 37px); }
   .local-time { display: flex; align-items: baseline; gap: 8px; border: 0; padding: 0; margin-top: 10px; }
   .local-time .clock-label, .local-time #localDate { font-size: .75rem; }
   .local-time time { font: 600 .84rem/1.4 Montserrat, sans-serif; }
-  .player-slot { max-width: calc((100cqh - 184px) * 1.77778); }
-  .about summary { padding: 12px; }
-  .about-title { font-size: 1.1rem; }
-  .about .territory { display: none; }
+  .player-slot { max-width: 100%; }
+  .about summary { min-height: 44px; padding: 10px 0; }
   .about .about-copy { max-height: 22vh; }
 }
 @media (max-height: 500px) {
   .page-shell { width: 94%; padding-bottom: 4px; }
+  .broadcast { grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr); }
   .site-header { min-height: 44px; }
   .masthead .crest { width: 24px; height: 30px; }
   .masthead > span { font-size: 1rem; }
   .masthead small { font-size: .57rem; margin: 1px 0 0; }
   .share-button { min-height: 36px; }
-  .location { font-size: .65rem; margin-bottom: 10px; }
-  h1 { font-size: clamp(24px, 4.6vw, 46px); }
+
+  h1 { font-size: clamp(18px, 3.25vw, 40px); }
   .local-time { margin-top: 12px; }
-  .about summary { padding: 5px 12px; }
+  .about summary { padding: 5px 0; }
   .about .about-copy { max-height: 16vh; }
 }
 @media (max-width: 450px) and (max-height: 500px) {
