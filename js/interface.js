@@ -30,71 +30,6 @@ export function preventPictureInPicture(video, doc = video?.ownerDocument) {
   };
 }
 
-// Progressive UI effects: the static title and native details work without JS.
-export function typeTitle(element, reducedMotion, timers = globalThis) {
-  if (!element || reducedMotion.matches) return;
-  const text = element.textContent;
-  const doc = element.ownerDocument;
-  const accessibleText = doc.createElement('span');
-  accessibleText.className = 'sr-only';
-  accessibleText.textContent = text;
-  const visualText = doc.createElement('span');
-  visualText.setAttribute('aria-hidden', 'true');
-  const scheduled = [];
-  let finished = false;
-  function finish() {
-    if (finished) return;
-    finished = true;
-    scheduled.forEach(id => timers.clearTimeout(id));
-    // The settled title must be ordinary text, with no hidden glyphs or fill state.
-    element.textContent = text;
-    doc.removeEventListener?.('visibilitychange', finish);
-    doc.defaultView?.removeEventListener('pagehide', finish);
-    doc.defaultView?.removeEventListener('resize', finish);
-    if (reducedMotion.removeEventListener) reducedMotion.removeEventListener('change', finish);
-    else reducedMotion.removeListener?.(finish);
-  }
-  let revealAt = 115;
-  let caretLetter;
-  for (const token of text.split(/(\s+)/)) {
-    if (/^\s+$/.test(token)) {
-      visualText.appendChild(doc.createTextNode(token));
-      revealAt += 105;
-      continue;
-    }
-    const word = doc.createElement('span');
-    word.className = 'typing-word';
-    for (const character of token) {
-      const letter = doc.createElement('span');
-      letter.className = 'typing-letter';
-      letter.textContent = character;
-      letter.style.visibility = 'hidden';
-      scheduled.push(timers.setTimeout(() => {
-        if (finished) return;
-        if (caretLetter) caretLetter.className = 'typing-letter';
-        letter.style.visibility = 'visible';
-        letter.className = 'typing-letter at-caret';
-        caretLetter = letter;
-      }, revealAt));
-      // A tiny hesitation at capitals and the apostrophe gives each word its cadence.
-      if ("’'".includes(character)) revealAt += 95;
-      else revealAt += character === character.toUpperCase() ? 82 : 54;
-      word.appendChild(letter);
-    }
-    visualText.appendChild(word);
-  }
-  element.textContent = '';
-  element.appendChild(accessibleText);
-  element.appendChild(visualText);
-  scheduled.push(timers.setTimeout(finish, revealAt + 230));
-  doc.addEventListener?.('visibilitychange', finish);
-  doc.defaultView?.addEventListener('pagehide', finish);
-  doc.defaultView?.addEventListener('resize', finish);
-  if (reducedMotion.addEventListener) reducedMotion.addEventListener('change', finish);
-  else reducedMotion.addListener?.(finish);
-  return finish;
-}
-
 // Best effort inside the page only: browser/OS zoom and native video fullscreen
 // cannot be secured by page JavaScript. Privacy masks belong in the source video.
 export function limitPlayerZoom(viewer) {
@@ -219,7 +154,6 @@ export function createLandscapeController({ orientation, isFullscreen, isMobile 
 if (typeof document !== 'undefined') {
   preventPictureInPicture(document.getElementById('liveVideo'), document);
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  typeTitle(document.getElementById('cameraName'), reducedMotion);
   limitPlayerZoom(document.getElementById('player'));
   const details = document.getElementById('aboutVillage');
   if (details) enhanceDisclosure(details, reducedMotion);

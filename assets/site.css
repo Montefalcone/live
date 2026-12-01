@@ -18,15 +18,25 @@
 .player-stage[data-state=paused] .player-message{gap:18px;padding:24px 15px}
 .player-stage[data-state=paused] .player-message h2{margin:0}
 
-/* Fixed text footprint: reveal letters without changing title wrapping. */
-.typing-word { white-space: nowrap; }
-.typing-letter { position: relative; }
-.typing-letter.at-caret::after {
-  content: ""; position: absolute; pointer-events: none;
-  left: calc(100% + .035em); bottom: .1em; height: .74em;
-  width: 1px; background: currentColor; opacity: .85;
+/* Each glyph occupies its final position from first paint, even before JS loads. */
+@media (prefers-reduced-motion: no-preference) {
+  .typewriter > span {
+    --start: calc(240ms + var(--i) * 92ms);
+    position: relative;
+    animation: title-ink 1ms step-end var(--start) backwards;
+  }
+  .typewriter > span::after {
+    content: "";
+    position: absolute;
+    left: calc(100% + .035em); bottom: .1em; height: .74em; width: 1px;
+    background: currentColor; pointer-events: none; opacity: 0;
+    animation: title-caret 92ms step-end var(--start);
+  }
+  .typewriter > span:nth-child(8)::after { animation-duration: 276ms; }
+  .typewriter > span:last-child::after { animation-duration: 220ms; }
 }
-@media(prefers-reduced-motion:reduce){.typing-letter{visibility:visible!important}}
+@keyframes title-ink { from { opacity: 0; } to { opacity: 1; } }
+@keyframes title-caret { from { opacity: .8; } to { opacity: 0; } }
 /* Restrict zoom gestures beginning on the player. Native fullscreen remains
    browser-owned; the village text has its own bounded scroll area. */
 .viewer,.viewer *{touch-action:pan-x pan-y}
@@ -121,10 +131,13 @@ body { isolation: isolate; }
 }
 .masthead { display: inline-flex; gap: 12px; align-items: center; }
 .masthead .crest { width: 36px; height: 44px; }
-.masthead > span { font: 1.4rem/1.05 var(--serif); letter-spacing: -.025em; }
+.masthead > span {
+  font: 650 13px/1.2 Montserrat, Arial, sans-serif;
+  text-align: center; text-transform: uppercase; letter-spacing: .16em;
+}
 .masthead small {
-  display: block; font: 550 .69rem/1.4 Montserrat, sans-serif;
-  letter-spacing: .16em; text-transform: uppercase; margin-top: 3px;
+  display: block; font: inherit; font-size: 9px; color: var(--muted);
+  letter-spacing: .27em; margin-top: 3px;
 }
 .share-button { background: #10281ed9; padding-inline: 16px; }
 main { min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
@@ -222,7 +235,7 @@ h1 .camera-name { display: block; white-space: nowrap; color: var(--accent); fon
   .broadcast { grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr); }
   .site-header { min-height: 44px; }
   .masthead .crest { width: 24px; height: 30px; }
-  .masthead > span { font-size: 1rem; }
+  .masthead > span { font-size: 11px; }
   .masthead small { font-size: .57rem; margin: 1px 0 0; }
   .share-button { min-height: 36px; }
 
@@ -237,4 +250,31 @@ h1 .camera-name { display: block; white-space: nowrap; color: var(--accent); fon
   .intro, .player-slot { margin: 12px 0; }
   .local-time { display: none; }
   .player-slot { max-width: none; }
+}
+
+
+/* A narrow portrait window uses the same compact header as a handset. */
+@media (orientation: portrait), (max-width: 900px) and (pointer: coarse) {
+  .intro .local-time { display: none; }
+  .masthead { gap: 7px; }
+  .masthead .crest { width: 25px; height: 32px; }
+  .masthead > span { font-size: 11px; letter-spacing: .13em; }
+  .masthead small { font-size: 8px; letter-spacing: .2em; }
+  .christmas .masthead::after { width: 17px; height: 15px; margin: 0; }
+}
+@media (orientation: portrait) and (max-width: 620px) {
+  h1 { font-size: clamp(29px, 7.7vw, 41px); }
+}
+@media (orientation: portrait) and (min-width: 621px) and (max-width: 900px) {
+  h1 { font-size: clamp(33px, 5.6vw, 48px); }
+}
+@media (orientation: portrait) and (min-width: 901px) {
+  h1 { font-size: clamp(35px, 3.55vw, 60px); }
+}
+@media (orientation: landscape) and (pointer: coarse) and (max-width: 900px) and (max-height: 500px) {
+  h1 { font-size: clamp(20px, 3.6vw, 44px); }
+}
+@media (max-width: 360px) {
+  .masthead > span { font-size: 10px; }
+  .christmas .masthead::after { display: none; }
 }

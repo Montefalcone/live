@@ -1,7 +1,7 @@
 import { playbackPresentation } from '../js/interface.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createLandscapeController, enhanceDisclosure, typeTitle, limitPlayerZoom, preventPictureInPicture } from '../js/interface.js';
+import { createLandscapeController, enhanceDisclosure, limitPlayerZoom, preventPictureInPicture } from '../js/interface.js';
 
 function orientationSetup(overrides = {}) {
   const state = { full: true, mobile: true, locks: 0, unlocks: 0 };
@@ -124,71 +124,6 @@ test('reduced motion and missing animation API preserve working manual toggles',
   media.dispatchEvent(new Event('change'));
   assert.equal(details.open, true);
   assert.equal(details.style.height, '');
-});
-function titleSetup(reduced = false) {
-  const doc = new EventTarget();
-  doc.defaultView = new EventTarget();
-  doc.createElement = () => ({
-    ownerDocument: doc, children: [], style: {}, attributes: {},
-    setAttribute(k, v) { this.attributes[k] = v; },
-    appendChild(child) { this.children.push(child); },
-    set textContent(value) { this.text = value; this.children = []; },
-    get textContent() { return this.children.length ? this.children.map(child => child.textContent).join('') : this.text; },
-  });
-  doc.createTextNode = textContent => ({ textContent });
-  const title = "Piazza Medaglia d'Oro";
-  const element = doc.createElement();
-  element.textContent = title;
-  const media = new EventTarget();
-  media.matches = reduced;
-  const pending = new Map();
-  let next = 0;
-  const timers = {
-    setTimeout(fn, at) { pending.set(++next, { fn, at }); return next; },
-    clearTimeout(id) { pending.delete(id); },
-  };
-  typeTitle(element, media, timers);
-  function advance(until) {
-    for (const [id, task] of [...pending].sort((a, b) => a[1].at - b[1].at)) {
-      if (task.at <= until && pending.has(id)) { pending.delete(id); task.fn(); }
-    }
-  }
-  return { doc, element, media, title, pending, advance };
-}
-test('typewriter preserves accessible name, word boundaries and apostrophe, then restores complete plain text', () => {
-  const { element, title, pending, advance } = titleSetup();
-  assert.equal(element.children[0].textContent, title);
-  const visual = element.children[1];
-  assert.equal(visual.attributes['aria-hidden'], 'true');
-  assert.equal(visual.textContent, title);
-  assert.equal(visual.children.filter(word => word.className === 'typing-word').length, 3);
-  const firstLetter = visual.children[0].children[0];
-  assert.equal(firstLetter.style.visibility, 'hidden');
-  advance(140);
-  assert.equal(firstLetter.style.visibility, 'visible');
-  advance(2000);
-  assert.equal(element.textContent, title);
-  assert.equal(element.children.length, 0, 'no hidden or animated spans survive completion');
-  assert.equal(pending.size, 0);
-  advance(5000);
-  assert.equal(element.textContent, title, 'Oro stays visible after the animation');
-});
-test('interrupted title always settles to complete text and cancels every pending reveal', () => {
-  for (const event of ['resize', 'pagehide', 'visibilitychange', 'change']) {
-    const { doc, element, media, title, pending, advance } = titleSetup();
-    advance(350);
-    const target = event === 'change' ? media : event === 'visibilitychange' ? doc : doc.defaultView;
-    target.dispatchEvent(new Event(event));
-    assert.equal(element.textContent, title, event);
-    assert.equal(element.children.length, 0);
-    assert.equal(pending.size, 0);
-    advance(5000);
-    assert.equal(element.textContent, title);
-  }
-  const reduced = titleSetup(true);
-  assert.equal(reduced.element.textContent, reduced.title);
-  assert.equal(reduced.element.children.length, 0);
-  assert.equal(reduced.pending.size, 0);
 });
 test('player cancels local zoom gestures but preserves scrolling, single touches and control clicks', () => {
   const viewer = new EventTarget();
