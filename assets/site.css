@@ -71,26 +71,21 @@ html.christmas {
     radial-gradient(ellipse at 82% -12%, #a1684766, transparent 53%),
     linear-gradient(132deg, #5c252d, #401d2a 48%, #22141f 94%);
 }
-.christmas .ambient { isolation: isolate; }
-.christmas .snow-light {
+.christmas .ambient-ornaments {
   position: absolute; inset: 0;
+  background: url('./images/addobbi-oro.svg') right clamp(-45px, -2vw, -16px) top /
+    clamp(145px, 13vw, 275px) auto no-repeat;
 }
-.christmas .snow-light::before {
-  content: ""; position: absolute; inset: 0;
-  background: url('./images/carta-fibre.svg') 0 0 / 238px 238px repeat;
-  mix-blend-mode: soft-light; opacity: .085;
-}
-.snow-light i {
-  position: absolute; width: 2px; height: 2px; border-radius: 50%;
-  background: #ffe3b4; box-shadow: 0 0 4px 1px #f4cb9052;
-}
-.snow-light i:nth-child(3n) { width: 3px; height: 3px; }
-@media (prefers-reduced-motion: reduce) { .snow-light i { display: none; } }
 .christmas .viewer { background: #261b20; border-color: rgb(234 203 161 / 44%); }
 .christmas .player-toolbar { background: #2b2025; }
 .christmas .status-badge { background: rgb(27 20 23 / 83%); }
 .christmas .share-button { background: rgb(51 26 34 / 72%); }
 .christmas .share-button:hover { background: #5a313c; }
+@media (max-width: 900px) {
+  .christmas .ambient-ornaments {
+    background-size: 130px auto; background-position: right -34px top 0;
+  }
+}
 .christmas .masthead::after {
   content: "";
   width: 43px;
@@ -213,10 +208,10 @@ h1 .camera-name { display: block; white-space: nowrap; color: var(--accent); fon
 .about summary { padding: 9px 0; }
 @media (min-width: 901px) { .about summary { font-size: 11px; } }
 .about .about-copy {
-  overflow: visible;
+  max-height: 20vh; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
   padding: 0 0 10px; line-height: 1.8;
 }
-
+.about-copy p { max-width: 85ch; }
 /* Leave room above and below the picture on short laptop windows. */
 @media (min-width: 901px) and (max-height: 820px) {
   .page-shell { width: min(1240px, 88%); }
@@ -273,6 +268,7 @@ h1 .camera-name { display: block; white-space: nowrap; color: var(--accent); fon
   h1 { font-size: clamp(18px, 3.25vw, 40px); }
   .local-time { margin-top: 12px; }
   .about summary { padding: 5px 0; }
+  .about .about-copy { max-height: 16vh; }
 }
 @media (max-width: 450px) and (max-height: 500px) {
   .page-shell { height: auto; min-height: 100vh; display: block; }
@@ -309,13 +305,15 @@ h1 .camera-name { display: block; white-space: nowrap; color: var(--accent); fon
   .christmas .masthead::after { display: none; }
 }
 
-/* Natural text height also accommodates zoom and larger system text. */
+/* The document owns the scroll on phones and in a narrow portrait window. */
 @media (orientation: portrait), (max-width: 900px) {
   .page-shell { height: auto; min-height: 100vh; min-height: 100dvh; display: block; }
   main { display: block; }
   .broadcast { container-type: normal; }
   .about .about-copy {
-    font-size: inherit; line-height: 1.6; gap: .65em; padding-bottom: .35em;
+    max-height: none; overflow: visible; overscroll-behavior: auto;
+    font-size: .9375rem; line-height: 1.7; gap: .85em;
+    padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
   }
   .about summary { min-height: 44px; }
   .about { margin-top: 12px; }
@@ -326,33 +324,4 @@ h1 .camera-name { display: block; white-space: nowrap; color: var(--accent); fon
     justify-content: flex-start; gap: 16px; padding-top: clamp(16px, 3vh, 30px);
   }
   .player-slot { max-width: 100%; }
-}
-
-/* Keep the player and three complete paragraphs together on short handsets. */
-@media (orientation: portrait) and (max-width: 620px) and (max-height: 750px) {
-  .site-header { min-height: 50px; }
-  .broadcast { padding-top: 10px; gap: 9px; }
-  .about { margin-top: 7px; }
-  .about summary { padding-block: 4px; }
-  .page-shell { padding-bottom: max(5px, env(safe-area-inset-bottom)); }
-}
-@media (orientation: landscape) and (min-width: 501px) and (max-width: 1000px) and (max-height: 500px) {
-  .page-shell {
-    height: 100vh; height: 100dvh;
-    display: grid; grid-template-rows: auto minmax(0, 1fr);
-  }
-  main { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
-  .broadcast { display: grid; container-type: size; }
-  .player-slot { max-width: calc((100cqh - 48px) * 1.77778); }
-  .about { margin-top: 3px; }
-  .about summary { min-height: 36px; }
-}
-
-@media (orientation: portrait) and (max-width: 620px) and (max-height: 630px) {
-  .page-shell { width: calc(100% - 24px); }
-  .about .about-copy { line-height: 1.45; gap: .5em; }
-  main:has(.about[open]) .player-slot {
-    align-self: center;
-    max-width: clamp(180px, calc((100dvh - 450px) * 1.77778), 100%);
-  }
 }
