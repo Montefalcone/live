@@ -198,13 +198,8 @@ $('shareButton').addEventListener('click', async () => {
 
 const timeFormatter = new Intl.DateTimeFormat('it-IT', { timeZone: 'Europe/Rome', hour: '2-digit', minute: '2-digit' });
 const dateFormatter = new Intl.DateTimeFormat('it-IT', { timeZone: 'Europe/Rome', weekday: 'short', day: 'numeric', month: 'long' });
-const seasonDate = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Rome', month: '2-digit', day: '2-digit' });
 function updateClock() {
   const now = new Date();
-  const [day, month] = seasonDate.format(now).split('/').map(Number);
-  const festive = month === 12 || (month === 11 && day === 30) || (month === 1 && day <= 6);
-  document.documentElement.classList.toggle('christmas', festive);
-  document.querySelector('meta[name="theme-color"]').content = festive ? '#48212b' : '#10271e';
   $('localClock').textContent = timeFormatter.format(now);
   $('localClock').dateTime = now.toISOString();
   $('localDate').textContent = dateFormatter.format(now);

@@ -3,7 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#10271e">
+  <meta name="theme-color" content="#211e20">
+  <style>html { color-scheme: dark; background: #101714; } html.christmas { background: #29151d; }</style>
+  <script>
+    (() => {
+      const romeDate = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Europe/Rome', day: '2-digit', month: '2-digit'
+      });
+      const themeColor = document.querySelector('meta[name="theme-color"]');
+      function applySeason() {
+        const [day, month] = romeDate.format(new Date()).split('/').map(Number);
+        const festive = month === 12 || (month === 11 && day === 30) || (month === 1 && day <= 6);
+        document.documentElement.classList.toggle('christmas', festive);
+        themeColor.content = festive ? '#48212b' : '#10271e';
+      }
+      applySeason();
+      setInterval(applySeason, 60000);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) applySeason(); });
+    })();
+  </script>
   <title>Montefalcone di Val Fortore — Webcam in diretta</title>
   <meta name="description" content="Webcam in diretta da Piazza Medaglia d'Oro, Montefalcone di Val Fortore.">
   <meta name="google-site-verification" content="DLjKDn5UupGNdRgZXo9CuMc0Sg1S1aULxDJfIHT9tYo">
@@ -18,14 +36,14 @@
   <link rel="icon" href="./assets/images/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="./assets/images/favicon-96x96.png" sizes="96x96" type="image/png">
   <link rel="apple-touch-icon" href="./assets/images/apple-touch-icon.png">
-  <link rel="manifest" href="./site.webmanifest?v=2.30">
+  <link rel="manifest" href="./site.webmanifest?v=2.42">
   <link rel="preconnect" href="https://live.webcammontefalconedivalfortore.it">
   <link rel="preload" href="./assets/fonts/Montserrat-variable.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="./assets/site.css?v=2.41">
+  <link rel="stylesheet" href="./assets/site.css?v=2.42">
   <script type="module" src="./js/snow-light.js?v=2.41"></script>
   <script type="module" src="./js/interface.js?v=2.37"></script>
   <script src="./vendor/hls-1.7.3.min.js" defer></script>
-  <script type="module" src="./js/app.js?v=2.38"></script>
+  <script type="module" src="./js/app.js?v=2.42"></script>
 </head>
 <body>
   <a class="skip-link" href="#player">Vai alla webcam</a>

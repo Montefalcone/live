@@ -356,3 +356,10 @@ h1 .camera-name { display: block; white-space: nowrap; color: var(--accent); fon
     max-width: clamp(180px, calc((100dvh - 450px) * 1.77778), 100%);
   }
 }
+
+/* Share spare portrait height above and below the whole broadcast and village text. */
+@media (orientation: portrait) and (max-width: 900px) {
+  .page-shell { display: flex; flex-direction: column; }
+  .site-header { flex: none; }
+  main { flex: none; margin-block: auto; }
+}
