@@ -27,20 +27,24 @@ export function rankWeather(observed, profiles, samples, settings={}) {
     if(!profile.signature || profile.signature.length!==samples.length) continue;
     // The cover belongs to the foreground facades. At night, a foggy/cloudy sky
     // must not keep fog on already clear houses. Use nearby roof and wall evidence.
-    if (profile.lighting === 'red-illuminations') {
-      const redRoofSamples = samples.filter((sample, i) => {
+    const blueLights = profile.lighting === 'blue-illuminations';
+    if (blueLights || profile.lighting === 'red-illuminations') {
+      const litRoofSamples = samples.filter((sample, i) => {
         if (sample.group !== 'roof' || !observed[i] || observed[i].clipped > .2) return false;
         const [red, green, blue] = observed[i].rgb;
-        return red > 30 && red > 2 * Math.max(green, blue);
+        return blueLights
+          ? blue > 30 && blue > 2 * Math.max(red, green)
+          : red > 30 && red > 2 * Math.max(green, blue);
       });
-      if (redRoofSamples.length < 2) continue;
+      if (litRoofSamples.length < 2) continue;
     }
     const night=profile.period==='notte';
     const relevant=samples.map((s,i)=>i).filter(i=>
       (samples[i].group!=='shop-light' || profile.lighting) &&
       (!night || !['sky','hills'].includes(samples[i].group)));
     const usable=relevant.filter(i=>observed[i] && profile.signature[i] && observed[i].clipped<.8 &&
-      ((observed[i].black<.5 && light(profile.signature[i].rgb)>15) ||
+      ((blueLights && samples[i].group==='roof' && observed[i].rgb[2]>30) ||
+       (observed[i].black<.5 && light(profile.signature[i].rgb)>15) ||
        (night && samples[i].group==='roof' && light(profile.signature[i].rgb)<15 && observed[i].black>.5)));
     if(usable.length<Math.ceil(relevant.length*.7)) continue;
     const anchors=usable.filter(i=>samples[i].group==='walls' && light(observed[i].rgb)>15 && light(profile.signature[i].rgb)>15);

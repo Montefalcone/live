@@ -263,3 +263,21 @@ test('November 30 public frame selects the illuminated cover and returns to ordi
  selector.observe(old.signature,60000);
  assert.equal(selector.weights(68000)[old.id],1);
 });
+
+test('blue Christmas lights match the masked December frame and switch back to red or ordinary night', () => {
+  const blue = JSON.parse(fs.readFileSync(new URL('./fixtures/weather-scene-20261210.json', import.meta.url)));
+  const red = catalog.profiles.find(p => p.id === 'festive').signature;
+  const selector = createWeatherSelector(catalog.profiles, catalog.samples, catalog.settings);
+  selector.observe(red, 0, 1);
+  selector.observe(blue, 30000, 1);
+  assert.equal(selector.weights(38000)['festive-blue'], 1);
+  selector.observe(red, 60000, 1);
+  assert.equal(selector.weights(68000).festive, 1);
+  selector.observe(blue, 90000, 1);
+  selector.observe(clearNight.signature, 120000, 1);
+  assert.equal(selector.weights(128000).night, 1);
+  const flash = structuredClone(clearNight.signature);
+  const roof = catalog.samples.findIndex(sample => sample.group === 'roof');
+  flash[roof] = blue[roof];
+  assert.ok(!rank(flash).scores.some(profile => profile.id === 'festive-blue'));
+});

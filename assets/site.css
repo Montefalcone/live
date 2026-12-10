@@ -91,13 +91,7 @@ html.christmas {
 .christmas .status-badge { background: rgb(27 20 23 / 83%); }
 .christmas .share-button { background: rgb(51 26 34 / 72%); }
 .christmas .share-button:hover { background: #5a313c; }
-.christmas .masthead::after {
-  content: "";
-  width: 43px;
-  height: 24px;
-  margin-left: 2px;
-  background: url('./images/rametto-natale.svg') center / contain no-repeat;
-}
+
 /* Each drift ends exactly one tile lower so the loop has no visible jump. */
 .christmas .ambient::before, .christmas .ambient::after {
   content: "";
@@ -290,7 +284,7 @@ h1 .camera-name { display: block; white-space: nowrap; color: var(--accent); fon
   .masthead .crest { width: 25px; height: 32px; }
   .masthead > span { font-size: 11px; letter-spacing: .13em; }
   .masthead small { font-size: 8px; letter-spacing: .2em; }
-  .christmas .masthead::after { width: 17px; height: 15px; margin: 0; }
+  
 }
 @media (orientation: portrait) and (max-width: 620px) {
   h1 { font-size: clamp(29px, 7.7vw, 41px); }
@@ -306,7 +300,7 @@ h1 .camera-name { display: block; white-space: nowrap; color: var(--accent); fon
 }
 @media (max-width: 360px) {
   .masthead > span { font-size: 10px; }
-  .christmas .masthead::after { display: none; }
+  
 }
 
 /* Natural text height also accommodates zoom and larger system text. */
@@ -365,4 +359,38 @@ h1 .camera-name { display: block; white-space: nowrap; color: var(--accent); fon
     gap: clamp(8px, 2.6vw, 12px);
   }
   .intro, .player-slot { margin-block: 0; }
+}
+
+/* Photographed light strings from the square, toned into the winter paper. */
+.christmas .ambient {
+  background:
+    radial-gradient(ellipse at 9% 15%, #76373e 0%, transparent 58%),
+    radial-gradient(ellipse at 94% 4%, #654133 0%, transparent 38%),
+    linear-gradient(138deg, #51252f, #321d29 54%, #1d1521);
+}
+.christmas .snow-light::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url('./images/luminarie-fortore.webp') center 62% / cover no-repeat;
+  filter: grayscale(1) brightness(.76) contrast(3.2) brightness(.8) sepia(1) saturate(1.7) blur(7px);
+  mix-blend-mode: screen;
+  mask-image: linear-gradient(176deg, transparent 4%, #0009 35%, #000 71%, transparent 99%);
+  opacity: .29;
+}
+.christmas .snow-light { mix-blend-mode: screen; }
+.christmas .ambient::before { opacity: .22; }
+.christmas .ambient::after { opacity: .36; }
+@media (prefers-reduced-motion: no-preference) {
+  .christmas .snow-light::after { animation: luce-di-piazza 16s ease-in-out infinite alternate; }
+  @keyframes luce-di-piazza {
+    from { opacity: .23; }
+    to { opacity: .35; }
+  }
+}
+@media (orientation: portrait) and (max-width: 900px) {
+  .christmas .snow-light::after {
+    background-position: 76% center;
+    mask-image: linear-gradient(180deg, #000a, transparent 24%, transparent 57%, #0007 76%, #000 100%);
+  }
 }
