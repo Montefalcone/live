@@ -394,3 +394,53 @@ h1 .camera-name { display: block; white-space: nowrap; color: var(--accent); fon
     mask-image: linear-gradient(180deg, #000a, transparent 24%, transparent 57%, #0007 76%, #000 100%);
   }
 }
+
+/* A distant sleigh crosses the clear band above the broadcast. */
+.flight { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .christmas .broadcast { position: relative; }
+  .christmas .flight {
+    display: block; position: absolute; pointer-events: none; overflow: hidden;
+    inset: 3px 0 auto; height: clamp(29px, 5vh, 52px);
+  }
+  .flight::before {
+    content: ""; display: block; position: absolute; top: 0; left: 0;
+    width: clamp(88px, 9.5vw, 155px); aspect-ratio: 216 / 62;
+    background: url('./images/slitta-fortore.svg') center / contain no-repeat;
+    opacity: 0; animation: slitta-in-volo 78s linear 3s infinite;
+  }
+  @keyframes slitta-in-volo {
+    0% { left: 0; transform: translate(-100%,5px) rotate(2deg); opacity: 0; }
+    2% { opacity: .73; }
+    7% { transform: translate(-50%,0) rotate(-2deg); }
+    12% { opacity: .73; }
+    15%, 100% { left: 100%; transform: translate(0,4px) rotate(1deg); opacity: 0; }
+  }
+}
+
+@media (orientation: portrait) and (max-width: 900px) {
+  .broadcast { padding-top: clamp(18px, 3.2svh, 36px); gap: clamp(9px, 1.5svh, 16px); }
+  .intro h1 { margin: 0; font-size: clamp(32px, 8.6vw, 48px); line-height: 1.04; letter-spacing: -.045em; }
+  .place-kind {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 5px;
+    color: var(--muted); font: 600 10px/1.2 Montserrat, sans-serif;
+    letter-spacing: .17em; text-transform: uppercase;
+  }
+  .place-kind::before { content: ""; width: 21px; height: 1px; background: var(--accent); opacity: .8; }
+  .intro h1 .camera-name { display: block; }
+  .christmas .flight { left: 30%; top: 1px; height: 24px; }
+  .flight::before { width: 75px; }
+  .video-topline { top: 8px; left: 8px; }
+  .status-badge { font-size: 9px; gap: 6px; padding: 5px 7px; letter-spacing: .08em; }
+  .badge-location { display: none; }
+  .about { margin-top: clamp(12px, 2svh, 20px); }
+  .about summary { font-weight: 600; letter-spacing: .015em; }
+  .about summary > span { font-weight: 400; color: var(--accent); }
+  .about .about-copy { line-height: 1.58; gap: .72em; }
+}
+@media (orientation: portrait) and (max-width: 620px) and (max-height: 680px) {
+  .broadcast { padding-top: 11px; gap: 7px; }
+  .place-kind { margin-bottom: 2px; }
+  .about { margin-top: 7px; }
+  .about .about-copy { line-height: 1.43; gap: .48em; }
+}

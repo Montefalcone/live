@@ -39,11 +39,11 @@
   <link rel="manifest" href="./site.webmanifest?v=2.42">
   <link rel="preconnect" href="https://live.webcammontefalconedivalfortore.it">
   <link rel="preload" href="./assets/fonts/Montserrat-variable.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="./assets/site.css?v=2.45">
+  <link rel="stylesheet" href="./assets/site.css?v=2.46">
   <script type="module" src="./js/snow-light.js?v=2.41"></script>
   <script type="module" src="./js/interface.js?v=2.37"></script>
   <script src="./vendor/hls-1.7.3.min.js" defer></script>
-  <script type="module" src="./js/app.js?v=2.45"></script>
+  <script type="module" src="./js/app.js?v=2.46"></script>
 </head>
 <body>
   <a class="skip-link" href="#player">Vai alla webcam</a>
@@ -80,8 +80,9 @@
     </header>
     <main>
       <div class="broadcast">
+        <div class="flight" aria-hidden="true"></div>
         <div class="intro">
-          <h1>Piazza <span class="camera-name" id="cameraName"><span class="sr-only">Medaglia d’Oro</span><span class="typewriter" aria-hidden="true"><span style="--i:0">M</span><span style="--i:1">e</span><span style="--i:2">d</span><span style="--i:3">a</span><span style="--i:4">g</span><span style="--i:5">l</span><span style="--i:6">i</span><span style="--i:7">a</span> <span style="--i:10">d</span><span style="--i:11">’</span><span style="--i:12">O</span><span style="--i:13">r</span><span style="--i:14">o</span></span></span></h1>
+          <h1><span class="place-kind">Piazza</span> <span class="camera-name" id="cameraName"><span class="sr-only">Medaglia d’Oro</span><span class="typewriter" aria-hidden="true"><span style="--i:0">M</span><span style="--i:1">e</span><span style="--i:2">d</span><span style="--i:3">a</span><span style="--i:4">g</span><span style="--i:5">l</span><span style="--i:6">i</span><span style="--i:7">a</span> <span style="--i:10">d</span><span style="--i:11">’</span><span style="--i:12">O</span><span style="--i:13">r</span><span style="--i:14">o</span></span></span></h1>
           <div class="local-time">
             <span class="clock-label">Ora locale</span>
             <time id="localClock">—</time>
@@ -92,7 +93,7 @@
       <section class="viewer" id="player" tabindex="-1" aria-label="Webcam di Piazza Medaglia d'Oro">
         <div class="player-stage" id="playerStage" data-state="idle">
           <div class="video-surface" id="videoSurface"><video id="liveVideo" crossorigin="anonymous" playsinline disablepictureinpicture muted preload="none" controls poster="./assets/images/piazza-poster-v2.22.webp" aria-label="Diretta da Piazza Medaglia d'Oro, Montefalcone di Val Fortore"></video><canvas id="privacyArtwork" class="privacy-artwork" aria-hidden="true" hidden></canvas><img id="playerPreview" class="player-preview" src="./assets/images/piazza-poster-v2.22.webp" alt="" aria-hidden="true" decoding="async"></div>
-          <div class="video-topline"><span class="status-badge" id="statusBadge" data-state="idle"><span class="status-dot"></span><span id="statusLabel">PRONTO - MEDAGLIA D'ORO</span></span></div>
+          <div class="video-topline"><span class="status-badge" id="statusBadge" data-state="idle"><span class="status-dot"></span><span id="statusLabel">PRONTO</span><span class="badge-location">- MEDAGLIA D'ORO</span></span></div>
           <div class="player-message" id="playerMessage"><span class="loading-ring" id="loadingRing" hidden></span><h2 id="messageTitle">Webcam pronta</h2><p id="messageText">Avvia la webcam per guardare la diretta.</p><button class="button button-primary" id="mainAction" type="button"><svg><use href="#i-play"/></svg><span id="mainActionText">Guarda la diretta</span></button></div>
         </div>
         <div class="player-toolbar" id="playerToolbar" hidden>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="216" height="62" viewBox="0 0 216 62">
+  <defs>
+    <!-- Leaping deer, with the harness, legs and antlers kept open at small sizes. -->
+    <g id="deer" fill="#ead2aa" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 23q-4-1-3-5l6 3q5-7 16-6 7 0 12-6l4-6 4-1 4 2 6 1-1 3-7 1-4 9q-3 6-12 8l-11 1q-6 3-13-1Z"/>
+      <path fill="none" stroke="#ead2aa" stroke-width="2.15" d="m9 24-5 8-11 3m21-10-4 8-8 7m29-17 8 4 8-7m-12 1 8 2 6-8"/>
+      <path fill="none" stroke="#f4dcaf" stroke-width="1.55" d="m40 4-6-4-3-8m5 10-7-2-4-5m8 0 2-4m-5 8-5 1m16 3-2-8 2-5m-2 8-4-3"/>
+      <path d="m41 4-2-6 6 4Z"/>
+    </g>
+  </defs>
+  <g fill="none" stroke="#e9c594" stroke-linecap="round">
+    <path d="M41 34q33 14 67-8 28 8 74-13" stroke-width="1"/>
+    <path d="M41 35q35 18 67-6 28 9 74-14" stroke-width=".65"/>
+  </g>
+  <g fill="#e1c096">
+    <!-- Sack, cap, beard and coat give the seated figure a readable profile. -->
+    <path d="M8 41q-2-9 4-14l5-4-2-4 7 2-2 4q12 4 13 17Z"/>
+    <path d="M27 27q1-7 7-8l5 8-5-1-6 1-5 4Z"/>
+    <circle cx="23.4" cy="31" r="1.7"/>
+    <path d="M30 27q3-2 8 0l1 3 2 1-3 2-1 5-6-2q-4 4-3 6l-7-1 2-7q1-3 7-5Z"/>
+    <path d="m33 35 6 2 8-4 2 2-9 6-8-1Z"/>
+  </g>
+  <path fill="#f3d9ae" d="M4 35q5 4 11 4l16 2q17 2 23-8 2-4-2-5 7-1 7 4 0 8-12 15l-4 2-25 1Q7 49 4 35Z"/>
+  <g fill="none" stroke="#f3d9ae" stroke-linecap="round">
+    <path stroke-width="1.7" d="m16 49 4 6m20-7-4 6M2 54q2 4 10 3l34-3q10-2 13-9"/>
+    <path d="M10 44q16 5 38 0" stroke="#785452"/>
+  </g>
+  <use href="#deer" transform="translate(78 19) rotate(-5) scale(.91)"/>
+  <use href="#deer" transform="translate(149 15) rotate(-5) scale(.94)"/>
+</svg>

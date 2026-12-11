@@ -32,7 +32,7 @@ function render(state, details = {}) {
   // Keep the corrected poster above them until playback is actually advancing.
   $('playerStage').dataset.preview = String(presentation.showPreview);
   $('statusBadge').dataset.state = state;
-  $('statusLabel').textContent = `${badge} - MEDAGLIA D'ORO`;
+  $('statusLabel').textContent = badge;
   $('messageTitle').textContent = title;
   $('messageText').textContent = details.reason === 'network'
     ? 'La connessione Internet è assente. La riproduzione riprenderà quando tornerà disponibile.'
