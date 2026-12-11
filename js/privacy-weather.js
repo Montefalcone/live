@@ -39,8 +39,9 @@ export function rankWeather(observed, profiles, samples, settings={}) {
       if (litRoofSamples.length < 2) continue;
     }
     const night=profile.period==='notte';
+    // Parked cars and shop lighting change the pavement independently of the blue facade lights.
     const relevant=samples.map((s,i)=>i).filter(i=>
-      (samples[i].group!=='shop-light' || profile.lighting) &&
+      (samples[i].group!=='shop-light' || (profile.lighting && !blueLights)) &&
       (!night || !['sky','hills'].includes(samples[i].group)));
     const usable=relevant.filter(i=>observed[i] && profile.signature[i] && observed[i].clipped<.8 &&
       ((blueLights && samples[i].group==='roof' && observed[i].rgb[2]>30) ||

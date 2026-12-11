@@ -39,11 +39,11 @@
   <link rel="manifest" href="./site.webmanifest?v=2.42">
   <link rel="preconnect" href="https://live.webcammontefalconedivalfortore.it">
   <link rel="preload" href="./assets/fonts/Montserrat-variable.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="./assets/site.css?v=2.46">
-  <script type="module" src="./js/snow-light.js?v=2.41"></script>
+  <link rel="stylesheet" href="./assets/site.css?v=2.47">
   <script type="module" src="./js/interface.js?v=2.37"></script>
   <script src="./vendor/hls-1.7.3.min.js" defer></script>
-  <script type="module" src="./js/app.js?v=2.46"></script>
+  <script type="module" src="./js/app.js?v=2.47"></script>
+  <script type="module" src="./js/sleigh.js?v=2.47"></script>
 </head>
 <body>
   <a class="skip-link" href="#player">Vai alla webcam</a>
@@ -54,6 +54,7 @@
     <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3m-4 4 4-4 4 4M7 11H4v10h16V11h-3"/></symbol>
   </svg>
   <div class="ambient" aria-hidden="true">
+    <div class="winter-evening"></div>
     <svg class="paper-grain" width="100%" height="100%" focusable="false">
       <defs>
         <svg id="sky-paper" viewBox="140 160 500 300" width="500" height="300" overflow="hidden">
@@ -68,7 +69,61 @@
       </defs>
       <rect width="100%" height="100%" fill="url(#paper-repeat)"/>
     </svg>
-    <div class="snow-light"></div>
+    <div class="snow-light"></div><div class="flight" aria-hidden="true">
+  <div class="flight-travel">
+    <svg class="flight-team" viewBox="-8 -10 252 83" xmlns="http://www.w3.org/2000/svg" focusable="false">
+      <defs>
+        <g id="stag" fill="#eedab5" stroke="none">
+          <path d="M4 23 Q0 23 -2 17 L6 19 Q13 12 23 14 Q32 15 37 4 L40 0 45 0 48 3 55 4 54 7 47 8 42 17 Q38 27 24 27 L14 26 Q8 30 4 23Z"/>
+          <path d="M43 3 39 -4 46 0Z"/>
+          <path d="m41 2-6-4-4-9m4 8-7-2-4-4m9 2 2-5m6 11-2-8 2-5m-2 9-4-4" fill="none" stroke="#f5deb9" stroke-width="1.6"/>
+        </g>
+      </defs>
+      <!-- The reins stretch from the driver's hand to each harness. -->
+      <g class="reins" stroke="#d7bb8d" stroke-width="1" fill="none">
+        <path d="M56 35 Q90 46 129 27 T209 15"/>
+        <path d="M56 36 Q94 48 131 29 T211 17"/>
+      </g>
+      <g class="sledge" stroke="none">
+        <path fill="#bb976d" d="M4 41Q2 33 8 27l6-3-3-4 8 2-2 4q12 4 14 16Z"/>
+        <path fill="#d9b795" d="M28 34q1-7 7-10l7 3 4 8 7-2 4-2 2 3-6 3-10 3-4-2-2 7-14-1Z"/>
+        <path fill="#e2c39d" d="M29 26q3-11 10-10l7 10q-8-4-16 2Z"/>
+        <circle fill="#fae3c2" cx="28" cy="27" r="2"/>
+        <path fill="#fff0d6" d="M33 25q7-3 12 1l1 3 3 2-4 2-3 5q-7-3-9-9Z"/>
+        <path fill="#d5aa7d" d="M1 34q6 5 13 5l20 2q18 3 26-9 2-5-3-6 9-1 8 6-1 11-15 18l-28 3Q8 53 1 34Z"/>
+        <g fill="none" stroke="#f4d9aa">
+          <path stroke-width="2.1" d="m18 52 5 7m22-9-4 7M-2 58q3 5 12 4l40-5q12-2 16-11"/>
+          <path stroke-width="1" d="M8 41q24 10 46-1"/>
+        </g>
+      </g>
+      <!-- Each animal has its own phase and four independently pivoted limbs. -->
+      
+<g transform="translate(90 18) rotate(-5)"><g class="stride" style="--phase: -.18s">
+  <g fill="none" stroke="#bea17e" stroke-width="2.2">
+    <path class="hindleg far" d="M12 22 6 30 -1 39 -5 40"/>
+    <path class="foreleg far" d="M31 22 38 29 44 24 48 20"/>
+  </g>
+  <use href="#stag"/>
+  <g fill="none" stroke="#efdab4" stroke-width="2.5">
+    <path class="hindleg" d="M10 24 4 31 -6 33 -10 36"/>
+    <path class="foreleg" d="M32 22 40 25 46 18 49 17"/>
+  </g>
+</g></g>
+<g transform="translate(171 9) rotate(-5)"><g class="stride" style="--phase: -.71s">
+  <g fill="none" stroke="#bea17e" stroke-width="2.2">
+    <path class="hindleg far" d="M12 22 6 30 -1 39 -5 40"/>
+    <path class="foreleg far" d="M31 22 38 29 44 24 48 20"/>
+  </g>
+  <use href="#stag"/>
+  <g fill="none" stroke="#efdab4" stroke-width="2.5">
+    <path class="hindleg" d="M10 24 4 31 -6 33 -10 36"/>
+    <path class="foreleg" d="M32 22 40 25 46 18 49 17"/>
+  </g>
+</g></g>
+    </svg>
+  </div>
+</div>
+
   </div>
   <div class="page-shell">
     <header class="site-header">
@@ -80,7 +135,7 @@
     </header>
     <main>
       <div class="broadcast">
-        <div class="flight" aria-hidden="true"></div>
+        
         <div class="intro">
           <h1><span class="place-kind">Piazza</span> <span class="camera-name" id="cameraName"><span class="sr-only">Medaglia d’Oro</span><span class="typewriter" aria-hidden="true"><span style="--i:0">M</span><span style="--i:1">e</span><span style="--i:2">d</span><span style="--i:3">a</span><span style="--i:4">g</span><span style="--i:5">l</span><span style="--i:6">i</span><span style="--i:7">a</span> <span style="--i:10">d</span><span style="--i:11">’</span><span style="--i:12">O</span><span style="--i:13">r</span><span style="--i:14">o</span></span></span></h1>
           <div class="local-time">

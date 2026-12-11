@@ -281,3 +281,14 @@ test('blue Christmas lights match the masked December frame and switch back to r
   flash[roof] = blue[roof];
   assert.ok(!rank(flash).scores.some(profile => profile.id === 'festive-blue'));
 });
+
+test('blue facade on 11 December is recognized with changed parking and shop lights', () => {
+  const scene = JSON.parse(fs.readFileSync(new URL('./fixtures/weather-scene-20261211.json', import.meta.url)));
+  const selector = createWeatherSelector(catalog.profiles, catalog.samples, catalog.settings);
+  selector.observe(catalog.profiles.find(p => p.id === 'night').signature, 0, 1);
+  selector.observe(scene, 30000, 1);
+  assert.equal(selector.diagnostics().matched, true);
+  assert.equal(selector.weights(38000)['festive-blue'], 1);
+  const darkPavement = scene.map((s, i) => catalog.samples[i].group === 'shop-light' ? null : s);
+  assert.equal(rank(darkPavement).best, 'festive-blue');
+});

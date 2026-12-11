@@ -80,12 +80,6 @@ html.christmas {
   background: url('./images/carta-fibre.svg') 0 0 / 238px 238px repeat;
   mix-blend-mode: soft-light; opacity: .085;
 }
-.snow-light i {
-  position: absolute; width: 2px; height: 2px; border-radius: 50%;
-  background: #ffe3b4; box-shadow: 0 0 4px 1px #f4cb9052;
-}
-.snow-light i:nth-child(3n) { width: 3px; height: 3px; }
-@media (prefers-reduced-motion: reduce) { .snow-light i { display: none; } }
 .christmas .viewer { background: #261b20; border-color: rgb(234 203 161 / 44%); }
 .christmas .player-toolbar { background: #2b2025; }
 .christmas .status-badge { background: rgb(27 20 23 / 83%); }
@@ -361,61 +355,73 @@ h1 .camera-name { display: block; white-space: nowrap; color: var(--accent); fon
   .intro, .player-slot { margin-block: 0; }
 }
 
-/* Photographed light strings from the square, toned into the winter paper. */
+/* A softly focused Christmas fir behind the existing paper and snowfall. */
 .christmas .ambient {
-  background:
-    radial-gradient(ellipse at 9% 15%, #76373e 0%, transparent 58%),
-    radial-gradient(ellipse at 94% 4%, #654133 0%, transparent 38%),
-    linear-gradient(138deg, #51252f, #321d29 54%, #1d1521);
+  background: linear-gradient(138deg, #552730, #321d29 54%, #211622);
 }
-.christmas .snow-light::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: url('./images/luminarie-fortore.webp') center 62% / cover no-repeat;
-  filter: grayscale(1) brightness(.76) contrast(3.2) brightness(.8) sepia(1) saturate(1.7) blur(7px);
-  mix-blend-mode: screen;
-  mask-image: linear-gradient(176deg, transparent 4%, #0009 35%, #000 71%, transparent 99%);
-  opacity: .29;
+.christmas .winter-evening {
+  position: absolute; inset: -10px;
+  background: url('./images/abete-luminarie.webp') center 53% / cover no-repeat;
+  filter: blur(4px) saturate(.87);
+  opacity: .76;
 }
-.christmas .snow-light { mix-blend-mode: screen; }
 .christmas .ambient::before { opacity: .22; }
 .christmas .ambient::after { opacity: .36; }
-@media (prefers-reduced-motion: no-preference) {
-  .christmas .snow-light::after { animation: luce-di-piazza 16s ease-in-out infinite alternate; }
-  @keyframes luce-di-piazza {
-    from { opacity: .23; }
-    to { opacity: .35; }
-  }
-}
-@media (orientation: portrait) and (max-width: 900px) {
-  .christmas .snow-light::after {
-    background-position: 76% center;
-    mask-image: linear-gradient(180deg, #000a, transparent 24%, transparent 57%, #0007 76%, #000 100%);
+@media (orientation: portrait) {
+  .christmas .winter-evening {
+    background-position: 12% center;
+    mask-image: linear-gradient(#000c, #000e 45%, #0009 75%, #000c);
   }
 }
 
-/* A distant sleigh crosses the clear band above the broadcast. */
+/* The flight is aligned to the header vertically and to the window horizontally. */
 .flight { display: none; }
 @media (prefers-reduced-motion: no-preference) {
-  .christmas .broadcast { position: relative; }
   .christmas .flight {
-    display: block; position: absolute; pointer-events: none; overflow: hidden;
-    inset: 3px 0 auto; height: clamp(29px, 5vh, 52px);
+    --arc: -10px; --team-width: clamp(110px, 10.8vw, 174px);
+    display: block; position: absolute; z-index: 2; pointer-events: none;
+    inset-inline: 0; top: var(--flight-header, 80px); height: 85px;
+    container-type: inline-size; overflow: hidden;
   }
-  .flight::before {
-    content: ""; display: block; position: absolute; top: 0; left: 0;
-    width: clamp(88px, 9.5vw, 155px); aspect-ratio: 216 / 62;
-    background: url('./images/slitta-fortore.svg') center / contain no-repeat;
-    opacity: 0; animation: slitta-in-volo 78s linear 3s infinite;
+  .flight-travel { position: absolute; top: 17px; width: var(--team-width); visibility: hidden; }
+  .flight-team {
+    display: block; width: 100%; height: auto; overflow: visible;
+    fill: none; stroke: none; transform-origin: 50% 62%;
   }
-  @keyframes slitta-in-volo {
-    0% { left: 0; transform: translate(-100%,5px) rotate(2deg); opacity: 0; }
-    2% { opacity: .73; }
-    7% { transform: translate(-50%,0) rotate(-2deg); }
-    12% { opacity: .73; }
-    15%, 100% { left: 100%; transform: translate(0,4px) rotate(1deg); opacity: 0; }
+  .flight.is-flying .flight-travel {
+    visibility: visible;
+    animation: flight-cross var(--duration) linear both;
   }
+  .flight.is-flying .flight-team { animation: flight-arc var(--duration) ease-in-out both; }
+  .flight.is-flying .stride { animation: deer-lift 1.65s ease-in-out var(--phase) infinite; transform-origin: 22px 18px; }
+  .flight.is-flying .foreleg, .flight.is-flying .hindleg {
+    animation: deer-stride 1.65s ease-in-out var(--phase) infinite;
+  }
+  .flight .foreleg { transform-origin: 32px 22px; --a: -17deg; --b: 19deg; }
+  .flight .hindleg { transform-origin: 11px 22px; --a: 20deg; --b: -19deg; }
+  .flight.is-flying .far { animation-delay: calc(var(--phase) - .24s); }
+  .flight.is-flying .sledge { transform-origin: 45px 39px; animation: runner-lift 2.8s ease-in-out -.6s infinite; }
+  .flight.is-flying .reins { transform-origin: 56px 35px; animation: reins-lift 1.65s ease-in-out -.22s infinite; }
+  @keyframes flight-cross {
+    from { transform: translateX(calc(-100% - 16px)); }
+    to { transform: translateX(calc(100cqw + 16px)); }
+  }
+  @keyframes flight-arc {
+    0% { opacity: 0; transform: translateY(3px) rotate(-5deg) scale(.80); }
+    19% { opacity: .76; }
+    37% { transform: translateY(var(--arc)) rotate(-1deg) scale(.94); }
+    65% { opacity: .86; transform: translateY(0) rotate(3deg) scale(1); }
+    82% { opacity: .78; }
+    100% { opacity: 0; transform: translateY(var(--arc)) rotate(-6deg) scale(.76); }
+  }
+  @keyframes deer-stride { 0%, 100% { transform: rotate(var(--a)); } 52% { transform: rotate(var(--b)); } }
+  @keyframes deer-lift { 0%, 100% { transform: translateY(1.7px) rotate(2deg); } 50% { transform: translateY(-2px) rotate(-3deg); } }
+  @keyframes runner-lift { 0%, 100% { transform: translateY(-.8px) rotate(-1.5deg); } 55% { transform: translateY(1.4px) rotate(1.4deg); } }
+  @keyframes reins-lift { 0%, 100% { transform: skewY(.8deg); } 50% { transform: skewY(-.7deg); } }
+}
+@media (prefers-reduced-motion: no-preference) and (orientation: portrait) and (max-width: 900px) {
+  .christmas .flight { --arc: -4px; --team-width: clamp(85px, 22vw, 122px); top: calc(var(--flight-header, 60px) - 7px); height: 54px; }
+  .flight-travel { top: 5px; }
 }
 
 @media (orientation: portrait) and (max-width: 900px) {
@@ -428,8 +434,6 @@ h1 .camera-name { display: block; white-space: nowrap; color: var(--accent); fon
   }
   .place-kind::before { content: ""; width: 21px; height: 1px; background: var(--accent); opacity: .8; }
   .intro h1 .camera-name { display: block; }
-  .christmas .flight { left: 30%; top: 1px; height: 24px; }
-  .flight::before { width: 75px; }
   .video-topline { top: 8px; left: 8px; }
   .status-badge { font-size: 9px; gap: 6px; padding: 5px 7px; letter-spacing: .08em; }
   .badge-location { display: none; }
@@ -443,4 +447,9 @@ h1 .camera-name { display: block; white-space: nowrap; color: var(--accent); fon
   .place-kind { margin-bottom: 2px; }
   .about { margin-top: 7px; }
   .about .about-copy { line-height: 1.43; gap: .48em; }
+}
+
+@media (orientation: portrait) and (max-width: 360px) and (max-height: 590px) {
+  .broadcast { padding-top: 7px; gap: 5px; }
+  .about { margin-top: 4px; }
 }

@@ -1,6 +1,6 @@
 import { createLandscapeController, playbackPresentation } from './interface.js?v=2.37';
 import { CAMERA, SHARE_URL } from './config.js?v=2.30';
-import { createPrivacyLayer } from './privacy.js?v=2.45';
+import { createPrivacyLayer } from './privacy.js?v=2.47';
 import { PRIVACY_CALIBRATION } from './privacy-calibration.js?v=2.45';
 import { LivePlayer } from './player.js?v=2.30';
 
