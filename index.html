@@ -3,6 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script>
+    (() => {
+function mobileDevice(nav, coarse) {
+  return coarse || nav.userAgentData?.mobile === true ||
+    /Android|iPhone|iPad|iPod|Mobile/i.test(nav.userAgent) ||
+    (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1);
+}
+
+      document.documentElement.classList.toggle('handheld', mobileDevice(navigator, matchMedia('(pointer:coarse)').matches));
+    })();
+  </script>
   <meta name="theme-color" content="#3b0c19">
   <style>html { color-scheme: dark; background: #3b0c19; } html.regular { background: #101714; }</style>
   <script>
@@ -43,10 +54,10 @@
   <link rel="preload" href="./assets/fonts/Montserrat-variable-latin.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="./assets/fonts/BricolageGrotesque.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/Montserrat-italic-variable-latin.woff" as="font" type="font/woff" media="(orientation: portrait) and (max-width: 900px)" crossorigin>
-  <link rel="stylesheet" href="./assets/site.css?v=2.56">
-  <script type="module" src="./js/interface.js?v=2.56"></script>
+  <link rel="stylesheet" href="./assets/site.css?v=2.57">
+  <script type="module" src="./js/interface.js?v=2.57"></script>
   <script src="./vendor/hls-1.7.3.min.js" defer></script>
-  <script type="module" src="./js/app.js?v=2.56"></script>
+  <script type="module" src="./js/app.js?v=2.57"></script>
   <script type="module" src="./js/sleigh.js?v=2.47"></script>
   <script type="module" src="./js/cartolina.js?v=2.54"></script>
 </head>
@@ -159,7 +170,7 @@
         </div>
         <div class="player-toolbar" id="playerToolbar" hidden>
           <div class="toolbar-group"><button class="icon-button" id="playButton" type="button" aria-label="Avvia la diretta" title="Avvia la diretta"><svg><use id="playIcon" href="#i-play"/></svg></button><button class="live-button" id="liveButton" type="button" title="Ricollega al punto più recente della diretta"><span class="small-dot"></span> LIVE</button><span class="toolbar-separator"></span><span class="quality-label" id="qualityLabel">Qualità originale</span></div>
-          <div class="toolbar-group"><button type="button" class="icon-button" hidden id="nativeExpand" title="Nascondi le barre del browser" aria-label="Nascondi le barre del browser"><svg aria-hidden="true"><use href="#i-expand"/></svg></button><button class="icon-button" id="fullscreenButton" type="button" aria-label="Schermo intero" title="Schermo intero"><svg><use href="#i-expand"/></svg></button></div>
+          <div class="toolbar-group"><span class="rotate-hint" id="rotateHint" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="7" y="4" width="10" height="16" rx="2" transform="rotate(-45 12 12)"/><path d="M3 15v5h5m8-16h5v5"/></svg><span></span></span><button class="icon-button" id="fullscreenButton" type="button" aria-label="Schermo intero" title="Schermo intero"><svg><use href="#i-expand"/></svg></button></div>
         </div>
       </section>
       </div>

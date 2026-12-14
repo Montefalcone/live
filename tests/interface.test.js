@@ -1,54 +1,7 @@
 import { playbackPresentation } from '../js/interface.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createLandscapeController, enhanceDisclosure, limitPlayerZoom, preventPictureInPicture } from '../js/interface.js';
-
-function orientationSetup(overrides = {}) {
-  const state = { full: true, mobile: true, locks: 0, unlocks: 0 };
-  const controller = createLandscapeController({
-    orientation: {
-      lock: async value => { assert.equal(value, 'landscape'); state.locks++; },
-      unlock: () => state.unlocks++,
-      ...overrides,
-    },
-    isFullscreen: () => state.full,
-    isMobile: () => state.mobile,
-  });
-  return { state, controller };
-}
-test('orientation is requested only for a mobile fullscreen session, then released', async () => {
-  const { state, controller } = orientationSetup();
-  state.mobile = false;
-  assert.equal(await controller.enter(), false);
-  state.mobile = true;
-  state.full = false;
-  assert.equal(await controller.enter(), false);
-  assert.equal(state.locks, 0);
-  state.full = true;
-  assert.equal(await controller.enter(), true);
-  state.full = false;
-  controller.exit();
-  controller.exit();
-  assert.equal(state.locks, 1);
-  assert.equal(state.unlocks, 1);
-});
-test('unsupported or rejected orientation never rejects the fullscreen flow', async () => {
-  assert.equal(await orientationSetup({ lock: undefined }).controller.enter(), false);
-  assert.equal(await orientationSetup({ lock: () => { throw new Error('NotAllowedError'); } }).controller.enter(), false);
-  assert.equal(await orientationSetup({ lock: () => Promise.reject(new Error('NotSupportedError')) }).controller.enter(), false);
-});
-test('exiting fullscreen during a pending orientation request prevents a lingering lock', async () => {
-  let resolve;
-  const { state, controller } = orientationSetup({ lock: () => new Promise(done => { resolve = done; }) });
-  const pending = controller.enter();
-  assert.equal(await controller.enter(), false);
-  state.full = false;
-  controller.exit();
-  const unlocksBeforeResolution = state.unlocks;
-  resolve();
-  assert.equal(await pending, false);
-  assert.equal(state.unlocks, unlocksBeforeResolution + 1);
-});
+import { enhanceDisclosure, limitPlayerZoom, preventPictureInPicture } from '../js/interface.js';
 
 function disclosureSetup({open = false, reduced = false, supported = true} = {}) {
   const view = new EventTarget();

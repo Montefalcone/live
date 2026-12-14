@@ -5,29 +5,42 @@ export function mobileDevice(nav, coarse) {
     (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1);
 }
 
-export function installFullscreen(createLandscapeController) {
+// The orientation decides what is visible. Native fullscreen changes browser
+// chrome only. Its loss must never reveal the site while a phone is sideways.
+export function presentation({mobile, wide, native, supported, desktopOverlay}) {
+  const sideways = mobile && wide;
+  return {
+    sideways,
+    overlay: !native && (sideways || (!mobile && desktopOverlay)),
+    exitNative: mobile && !wide && native,
+    button: !mobile || (wide && (native || supported)),
+    hint: !mobile ? '' : !wide ? 'Ruota lo schermo' :
+      !native && !supported ? 'Ruota per tornare al sito' : '',
+  };
+}
+
+export function installFullscreen() {
   const get = id => document.getElementById(id);
   const viewer = get('player');
   const stage = get('playerStage');
   const surface = get('videoSurface');
   const video = get('liveVideo');
   const toggle = get('fullscreenButton');
-  const expand = get('nativeExpand');
+  const hint = get('rotateHint');
   const wide = matchMedia('(orientation: landscape)');
-  const coarse = matchMedia('(pointer: coarse)');
-  const mobile = () => mobileDevice(navigator, coarse.matches);
+  const mobile = mobileDevice(navigator, matchMedia('(pointer: coarse)').matches);
+  document.documentElement.classList.toggle('handheld', mobile);
   const viewport = window.visualViewport;
   const nativeElement = () => document.fullscreenElement || document.webkitFullscreenElement;
   const native = () => nativeElement() === viewer;
   const fallback = () => viewer.classList.contains('is-fullscreen-fallback');
-  const full = () => native() || fallback();
+  const full = () => viewer.classList.contains('is-fullscreen');
   const request = viewer.requestFullscreen || viewer.webkitRequestFullscreen;
   const exit = document.exitFullscreen || document.webkitExitFullscreen;
-  const canExpand = () => request && exit &&
-    (document.fullscreenEnabled ?? document.webkitFullscreenEnabled ?? true);
-  const lock = createLandscapeController({orientation: screen.orientation, isMobile: mobile, isFullscreen: full});
-  let dismissed = false, auto = false, busy = false, rejected = false;
-  let wakeTimer, frame, lastWide, restoreFocus;
+  const supported = () => Boolean(request && exit && !rejected &&
+    (document.fullscreenEnabled ?? document.webkitFullscreenEnabled ?? true));
+  let desktopOverlay = false, busy = false, rejected = false, sideways = false;
+  let wakeTimer, frame, restoreFocus, suspended;
 
   function fit() {
     const aspect = video.videoWidth && video.videoHeight ? video.videoWidth / video.videoHeight : 16/9;
@@ -48,67 +61,76 @@ export function installFullscreen(createLandscapeController) {
   function wake() {
     clearTimeout(wakeTimer);
     viewer.classList.remove('controls-asleep');
-    if (!full() || !mobile() || !wide.matches || stage.dataset.state !== 'playing') return;
+    if (!full() || !mobile || !wide.matches || stage.dataset.state !== 'playing') return;
     wakeTimer = setTimeout(() => {
       if (full() && stage.dataset.state === 'playing') viewer.classList.add('controls-asleep');
     }, 2900);
   }
 
-  function paint() {
-    const on = full();
-    viewer.classList.toggle('is-fullscreen', on);
-    document.documentElement.classList.toggle('viewer-open', on);
-    viewer.classList.toggle('touch-wide', on && mobile() && wide.matches);
-    const label = on ? 'Esci da schermo intero' : 'Schermo intero';
-    toggle.title = label;
-    toggle.setAttribute('aria-label', label);
-    toggle.querySelector('use').setAttribute('href', on ? '#i-collapse' : '#i-expand');
-    expand.hidden = !(auto && fallback() && !native() && !rejected && canExpand());
-    if (!on) lock.exit();
-    fit();
-    wake();
+  // Preserve the postcard draft in memory during rotation, including when
+  // the user rotates a second time before the dialog's close event arrives.
+  function pauseDialog() {
+    const dialog = document.querySelector('dialog[open]');
+    if (!dialog) return;
+    const value = get('cardSignature').value;
+    suspended = {dialog, value, closed:false};
+    const draft = suspended;
+    dialog.addEventListener('close', () => {
+      draft.closed = true;
+      resumeDialog();
+    }, {once:true});
+    dialog.close();
   }
 
-  function inPage(on) {
-    if (fallback() !== on) {
-      if (on) {
-        // Settle an in-progress disclosure transform before using fixed positioning.
-        viewer.dispatchEvent(new Event('viewerexpand'));
-        restoreFocus = document.activeElement;
-      }
-      viewer.classList.toggle('is-fullscreen-fallback', on);
+  function resumeDialog() {
+    if (!suspended?.closed || wide.matches || native() || document.querySelector('dialog[open]')) return;
+    const {dialog,value} = suspended;
+    suspended = null;
+    if (dialog.id === 'cardDialog') {
+      get('cardSignature').value = value;
+      get('makeCard').click();
+    } else dialog.showModal();
+  }
+
+  function sync() {
+    const mode = presentation({mobile,wide:wide.matches,native:native(),supported:supported(),desktopOverlay});
+    const entering = mode.sideways && !sideways;
+    sideways = mode.sideways;
+    const on = native() || mode.overlay;
+    const changed = full() !== on;
+    if (sideways) pauseDialog();
+    if (changed && on) {
+      viewer.dispatchEvent(new Event('viewerexpand'));
+      restoreFocus = document.activeElement;
+    }
+    viewer.classList.toggle('is-fullscreen-fallback', mode.overlay);
+    viewer.classList.toggle('is-fullscreen', on);
+    viewer.classList.toggle('touch-wide', sideways);
+    document.documentElement.classList.toggle('viewer-open', on);
+    if (changed) {
       for (const selector of ['.site-header','.intro','.village','.skip-link']) {
         document.querySelector(selector)?.toggleAttribute('inert', on);
       }
     }
-    paint();
-    if (on && !viewer.contains(document.activeElement)) viewer.focus({preventScroll:true});
-    if (!on && !native() && restoreFocus && restoreFocus !== document.body) {
-      restoreFocus.focus({preventScroll:true});
+    const collapse = native() || desktopOverlay;
+    const label = collapse ? 'Esci da schermo intero' : 'Schermo intero';
+    toggle.hidden = !mode.button;
+    toggle.title = label;
+    toggle.setAttribute('aria-label', label);
+    toggle.querySelector('use').setAttribute('href', collapse ? '#i-collapse' : '#i-expand');
+    hint.hidden = !mode.hint;
+    hint.lastElementChild.textContent = mode.hint;
+    fit();
+    wake();
+    if (changed && on && !viewer.contains(document.activeElement)) viewer.focus({preventScroll:true});
+    if (changed && !on) {
+      if (restoreFocus && restoreFocus !== document.body) restoreFocus.focus({preventScroll:true});
       restoreFocus = null;
     }
-  }
-
-  // Never lock auto-rotated views. A manual exit persists until the next portrait view.
-  function sync() {
-    const landscape = wide.matches;
-    if (lastWide !== landscape) {
-      lastWide = landscape;
-      dismissed = false;
-    }
-    if (!mobile() || !landscape) {
-      if (auto && !busy) {
-        auto = false;
-        inPage(false);
-        if (native()) leaveNative();
-      } else paint();
-      return;
-    }
-    if (!busy && !dismissed && !full() && !nativeElement() && !document.hidden &&
-        !document.querySelector('dialog[open]') && !video.webkitDisplayingFullscreen) {
-      auto = true;
-      inPage(true);
-    } else paint();
+    if (mode.exitNative && !busy) void leaveNative();
+    if (!on) resumeDialog();
+    if (entering && !busy && !suspended && !document.hidden && !nativeElement() &&
+        supported() && navigator.userActivation?.isActive) void enterNative(true);
   }
 
   function schedule() {
@@ -116,72 +138,55 @@ export function installFullscreen(createLandscapeController) {
     frame = requestAnimationFrame(sync);
   }
 
-  function nativeChanged() {
-    if (native()) {
-      if (fallback()) inPage(false);
-    } else if (viewer.classList.contains('is-fullscreen') && !fallback()) {
-      auto = false;
-      dismissed = wide.matches;
-    }
-    paint();
-  }
   async function leaveNative() {
-    if (!native() || !exit) return;
-    try { await exit.call(document); } catch { /* The browser may have exited already. */ }
-    nativeChanged();
-  }
-
-  async function leave() {
-    dismissed = wide.matches;
-    auto = false;
-    if (native()) await leaveNative();
-    else inPage(false);
-  }
-
-  // Only a deliberate tap can reliably request native element fullscreen.
-  // Never hand the raw video to webkitEnterFullscreen: it loses the canvas.
-  async function enter() {
-    if (busy) return;
+    if (!native() || !exit || busy) return;
     busy = true;
-    const wasAuto = auto;
+    try { await exit.call(document); } catch { /* The browser owns this transition. */ }
+    finally {
+      busy = false;
+      if (!native()) sync();
+    }
+  }
+
+  async function enterNative(automatic = false) {
+    if (busy || (mobile && !wide.matches)) return;
+    busy = true;
     try {
-      if (canExpand()) {
-        try {
-          await request.call(viewer);
-          if (native()) {
-            nativeChanged();
-            if (!wasAuto && !wide.matches) void lock.enter();
-            return;
-          }
-        } catch { /* Stay in the composite viewport on unsupported browsers. */ }
-        rejected = true;
-      }
-      inPage(true);
-      if (!wasAuto && !wide.matches) void lock.enter();
+      if (supported()) {
+        // Request the wrapper, never the uncomposited video.
+        await request.call(viewer);
+      } else if (!mobile) desktopOverlay = true;
+    } catch {
+      if (!automatic) rejected = true;
+      if (!mobile) desktopOverlay = true;
     } finally {
       busy = false;
-      if (wasAuto && !wide.matches) sync();
+      sync();
     }
   }
+
   toggle.addEventListener('click', () => {
-    if (!busy) void (full() ? leave() : enter());
+    if (busy) return;
+    if (native()) void leaveNative();
+    else if (desktopOverlay) { desktopOverlay = false; sync(); }
+    else void enterNative();
   });
-  expand.addEventListener('click', enter);
-  for (const type of ['fullscreenchange','webkitfullscreenchange']) document.addEventListener(type, nativeChanged);
+  for (const type of ['fullscreenchange','webkitfullscreenchange']) document.addEventListener(type, sync);
   for (const type of ['resize','orientationchange','pageshow']) window.addEventListener(type, schedule);
   viewport?.addEventListener('resize', schedule);
   if (wide.addEventListener) wide.addEventListener('change', sync);
   else wide.addListener(sync);
-  window.addEventListener('pagehide', () => lock.exit());
   document.addEventListener('visibilitychange', schedule);
-  for (const dialog of document.querySelectorAll('dialog')) dialog.addEventListener('close', schedule);
   for (const type of ['loadedmetadata','resize']) video.addEventListener(type, fit);
   if (window.ResizeObserver) new ResizeObserver(fit).observe(stage);
   new MutationObserver(wake).observe(stage, {attributes:true, attributeFilter:['data-state']});
   for (const type of ['pointerdown','pointermove','focusin','keydown']) viewer.addEventListener(type, wake, {passive:true});
   document.addEventListener('keydown', event => {
-    if (!fallback()) return;
-    if (event.key === 'Escape') void leave();
+    if (!full() || native()) return;
+    if (event.key === 'Escape' && desktopOverlay) {
+      desktopOverlay = false;
+      sync();
+    }
     if (event.key !== 'Tab') return;
     wake();
     const buttons = [...viewer.querySelectorAll('button:enabled')].filter(el => el.getClientRects().length);

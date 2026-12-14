@@ -1,4 +1,4 @@
-import { installFullscreen, mobileDevice } from './fullscreen.js?v=2.56';
+import { installFullscreen, mobileDevice } from './fullscreen.js?v=2.57';
 
 // Request inline playback for the composite player. Browser-owned PiP can
 // override this request, so also leave it through each supported API.
@@ -179,49 +179,13 @@ export function enhanceDisclosure(details, reducedMotion) {
   return { setOpen, settle };
 }
 
-export function createLandscapeController({ orientation, isFullscreen, isMobile }) {
-  let generation = 0;
-  let requested = false;
-  let pending = false;
-  function unlock() {
-    try { orientation?.unlock?.(); } catch { /* The platform may refuse. */ }
-  }
-  return {
-    async enter() {
-      if (pending || !isMobile() || !isFullscreen() || typeof orientation?.lock !== 'function') return false;
-      const token = ++generation;
-      pending = true;
-      requested = true;
-      try {
-        await orientation.lock('landscape');
-        if (token !== generation || !isFullscreen()) {
-          if (!isFullscreen()) unlock();
-          return false;
-        }
-        return true;
-      } catch {
-        if (token === generation) requested = false;
-        return false;
-      } finally {
-        if (token === generation) pending = false;
-      }
-    },
-    exit() {
-      generation++;
-      pending = false;
-      if (requested) unlock();
-      requested = false;
-    },
-  };
-}
-
 if (typeof document !== 'undefined') {
   preventPictureInPicture(document.getElementById('liveVideo'), document);
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   limitPlayerZoom(document.getElementById('player'));
   const details = document.getElementById('aboutVillage');
   if (details) enhanceDisclosure(details, reducedMotion);
-  installFullscreen(createLandscapeController);
+  installFullscreen();
 }
 // Preserve the current protected picture through a brief stall. Longer stalls
 // get an explicit message; initial loading still uses the corrected poster.

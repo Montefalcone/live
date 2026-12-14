@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {mobileDevice} from '../js/fullscreen.js';
+import {mobileDevice, presentation} from '../js/fullscreen.js';
 import {enhanceDisclosure} from '../js/interface.js';
 
 test('iPhone, Android and iPad in desktop mode are mobile, desktop Safari is not', () => {
@@ -46,4 +46,35 @@ test('desktop resizing does not override the disclosure', () => {
   const {rotate} = rotateSetup(false);
   assert.equal(rotate(),true);
   assert.equal(rotate(),true);
+});
+
+test('handsets never reveal the site in landscape, even on native exit or after refusal', () => {
+  for (const supported of [true,false]) {
+    for (const native of [false,true,false]) {
+      const mode = presentation({mobile:true,wide:true,native,supported});
+      assert.equal(mode.sideways,true);
+      assert.equal(mode.overlay,!native);
+      assert.equal(mode.button,supported || native);
+      assert.equal(!!mode.hint,!native && !supported);
+      assert.equal(mode.exitNative,false);
+    }
+  }
+});
+test('portrait restores the site even when a pending native request succeeds late', () => {
+  for (const native of [true,false]) {
+    const mode = presentation({mobile:true,wide:false,native,supported:true});
+    assert.equal(mode.exitNative,native);
+    assert.equal(mode.button,false);
+    assert.equal(mode.overlay,false);
+    assert.equal(mode.hint,'Ruota lo schermo');
+  }
+});
+test('desktop fullscreen stays manual in either orientation', () => {
+  for (const wide of [true,false]) for (const desktopOverlay of [true,false]) {
+    const mode = presentation({mobile:false,wide,native:false,supported:false,desktopOverlay});
+    assert.equal(mode.button,true);
+    assert.equal(mode.overlay,desktopOverlay);
+    assert.equal(mode.hint,'');
+    assert.equal(mode.sideways,false);
+  }
 });

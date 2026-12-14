@@ -540,8 +540,8 @@ h1 .camera-name { display: block; white-space: nowrap; color: var(--accent); fon
   .postcard-link > span > span:first-child { display: inline; }
 }
 @media (orientation: portrait) and (max-width: 900px) {
-  .viewer:not(.is-fullscreen) .toolbar-group:first-child { flex: 1; display: grid; grid-template-columns: 44px 1fr; }
-  .viewer:not(.is-fullscreen) .live-button { justify-self: center; height: 44px; gap: 8px; }
+  .viewer:not(.is-fullscreen) .toolbar-group:first-child { justify-content:flex-start; gap:4px; }
+  .viewer:not(.is-fullscreen) .live-button { height: 44px; gap: 8px; }
   .viewer:not(.is-fullscreen) :is(.toolbar-separator,.quality-label) { display:none; }
 }
 @media (orientation: portrait) and (max-width: 620px) {
@@ -741,4 +741,29 @@ html.viewer-open, html.viewer-open body {
   .viewer:not(.is-fullscreen) .player-message h2 { font-size:15px; margin:4px 0; }
   .viewer:not(.is-fullscreen) .video-topline { top:4px; left:6px; }
   .viewer:not(.is-fullscreen) .status-badge { font-size:9px; padding:4px 6px; }
+}
+
+/* Avoid a flash of the portrait page while the player module is loading. */
+@media (orientation:landscape) {
+  html.handheld:not(.viewer-open), html.handheld:not(.viewer-open) body {
+    background:#000; overflow:hidden;
+  }
+  html.handheld:not(.viewer-open) body > * { visibility:hidden; }
+  html.handheld:not(.viewer-open) body::after {
+    content:"Ruota lo schermo per tornare al sito";
+    position:fixed; inset:0; display:grid; place-items:center;
+    color:#fff6e9; font:400 15px/1.4 system-ui;
+    animation:rotation-help .2s .9s both;
+  }
+  html.handheld dialog[open] { visibility:hidden; }
+}
+@keyframes rotation-help { from {opacity:0} to {opacity:1} }
+.rotate-hint {
+  display:inline-flex; align-items:center; gap:7px; padding:0 10px 0 0;
+  color:var(--muted); font:400 12px/1.2 var(--display); white-space:nowrap;
+}
+.rotate-hint svg { width:17px; height:17px; stroke-width:1.55; }
+.touch-wide .rotate-hint { color:#fff; padding:0; }
+@media (max-width:350px) {
+  .rotate-hint { font-size:11px; gap:4px; padding-right:6px; }
 }
