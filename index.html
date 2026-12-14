@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#211e20">
-  <style>html { color-scheme: dark; background: #101714; } html.christmas { background: #581023; }</style>
+  <meta name="theme-color" content="#3b0c19">
+  <style>html { color-scheme: dark; background: #3b0c19; } html.regular { background: #101714; }</style>
   <script>
     (() => {
       const romeDate = new Intl.DateTimeFormat('en-GB', {
@@ -15,7 +15,9 @@
         const [day, month] = romeDate.format(new Date()).split('/').map(Number);
         const festive = month === 12 || (month === 11 && day === 30) || (month === 1 && day <= 6);
         document.documentElement.classList.toggle('christmas', festive);
-        themeColor.content = festive ? '#551022' : '#10271e';
+        document.documentElement.classList.toggle('regular', !festive);
+        const color = festive ? '#3b0c19' : '#101714';
+        if (themeColor.content !== color) themeColor.content = color;
       }
       applySeason();
       setInterval(applySeason, 60000);
@@ -36,14 +38,15 @@
   <link rel="icon" href="./assets/images/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="./assets/images/favicon-96x96.png" sizes="96x96" type="image/png">
   <link rel="apple-touch-icon" href="./assets/images/apple-touch-icon.png">
-  <link rel="manifest" href="./site.webmanifest?v=2.42">
+  <link rel="manifest" href="./site.webmanifest?v=2.55">
   <link rel="preconnect" href="https://live.webcammontefalconedivalfortore.it">
-  <link rel="preload" href="./assets/fonts/Montserrat-variable.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="./assets/fonts/Montserrat-variable-latin.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="./assets/fonts/BricolageGrotesque.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./assets/site.css?v=2.54">
-  <script type="module" src="./js/interface.js?v=2.37"></script>
+  <link rel="preload" href="./assets/fonts/Montserrat-italic-variable-latin.woff" as="font" type="font/woff" media="(orientation: portrait) and (max-width: 900px)" crossorigin>
+  <link rel="stylesheet" href="./assets/site.css?v=2.55">
+  <script type="module" src="./js/interface.js?v=2.55"></script>
   <script src="./vendor/hls-1.7.3.min.js" defer></script>
-  <script type="module" src="./js/app.js?v=2.50"></script>
+  <script type="module" src="./js/app.js?v=2.55"></script>
   <script type="module" src="./js/sleigh.js?v=2.47"></script>
   <script type="module" src="./js/cartolina.js?v=2.54"></script>
 </head>

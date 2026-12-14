@@ -50,68 +50,108 @@ export function limitPlayerZoom(viewer) {
 }
 
 export function enhanceDisclosure(details, reducedMotion) {
+  const doc = details.ownerDocument;
   const summary = details.querySelector('summary');
+  const copy = details.querySelector('.about-copy');
+  const village = details.parentElement;
+  const card = doc.getElementById('makeCard');
+  const moving = [doc.querySelector('.intro'), doc.getElementById('playerSlot'), village].filter(Boolean);
   let targetOpen = details.open;
-  let animation = null;
-  let generation = 0;
+  const running = new Set();
 
-  function cancelAnimation() {
-    if (!animation) return;
-    animation.onfinish = null;
-    animation.oncancel = null;
-    animation.cancel();
-    animation = null;
+  function stop() {
+    for (const effect of running) {
+      effect.onfinish = null;
+      effect.cancel();
+    }
+    running.clear();
   }
-  function finish(open) {
-    generation++;
-    cancelAnimation();
-    targetOpen = open;
+
+  function apply(open) {
     details.open = open;
-    details.style.height = '';
-    details.style.overflow = '';
-    summary.setAttribute('aria-expanded', String(open));
     details.dataset.expanded = String(open);
+    summary.setAttribute('aria-expanded', String(open));
   }
-  function setOpen(open, animate = true) {
-    const start = details.getBoundingClientRect().height;
-    cancelAnimation();
-    const token = ++generation;
+
+  function settle() {
+    stop();
+    apply(targetOpen);
+  }
+
+  function animate(element, frames, duration, done) {
+    const effect = element.animate(frames, {
+      duration, easing: 'cubic-bezier(.22,.74,.28,1)', fill: 'backwards'
+    });
+    running.add(effect);
+    effect.onfinish = () => {
+      if (running.delete(effect)) done?.();
+    };
+  }
+
+  // Read two layouts per tap. Interpolate only transforms and opacity so the
+  // video, toolbar and privacy canvas resize together without per-frame reflow.
+  function move(open) {
+    const before = moving.map(el => el.getBoundingClientRect());
+    const cardOffset = card?.offsetTop;
+    stop();
+    apply(open);
+    const after = moving.map(el => el.getBoundingClientRect());
+    const movedCard = card && cardOffset !== card.offsetTop;
+    const duration = open ? 235 : 200;
+    moving.forEach((el, i) => {
+      const a = before[i], b = after[i];
+      if (!a.width || !b.width || !a.height || !b.height) return;
+      const dx = a.left - b.left, dy = a.top - b.top;
+      const sx = el === village ? 1 : a.width / b.width;
+      const sy = el === village ? 1 : a.height / b.height;
+      if (!dx && !dy && sx === 1 && sy === 1) return;
+      animate(el, [
+        { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + sx + ',' + sy + ')' },
+        { transform: 'none' }
+      ], duration);
+    });
+    if (open) animate(copy, [
+      { opacity: 0, transform: 'translateY(-5px)' },
+      { opacity: 1, transform: 'none' }
+    ], duration);
+    if (movedCard) animate(card, [{opacity: 0}, {opacity: 1}], duration);
+  }
+
+  function setOpen(open, withMotion = true) {
     targetOpen = open;
-    if (!animate || reducedMotion.matches || typeof details.animate !== 'function') {
-      finish(open);
+    if (!withMotion || reducedMotion.matches || typeof copy.animate !== 'function') {
+      settle();
       return;
     }
-    // Measure the real target, including wrapped text and the desktop height cap.
-    details.style.height = '';
-    details.style.overflow = '';
-    details.open = open;
-    const end = details.getBoundingClientRect().height;
-    details.open = true;
-    summary.setAttribute('aria-expanded', String(open));
-    details.dataset.expanded = String(open);
-    details.style.height = `${start}px`;
-    details.style.overflow = 'hidden';
     try {
-      animation = details.animate(
-        [{ height: `${start}px` }, { height: `${end}px` }],
-        { duration: 280, easing: 'cubic-bezier(.22, 1, .36, 1)' },
-      );
-      animation.onfinish = () => { if (token === generation) finish(open); };
-      animation.oncancel = () => { if (token === generation) finish(open); };
-    } catch { finish(open); }
+      if (open === details.open) {
+        // A second tap during the outgoing fade restores the existing text.
+        settle();
+      } else if (open) {
+        move(true);
+      } else {
+        const opacity = doc.defaultView.getComputedStyle(copy).opacity;
+        // Hold any interrupted movement at its current visual position.
+        for (const effect of running) effect.pause();
+        animate(copy, [{opacity}, {opacity: 0}], 70, () => {
+          try { move(false); } catch { settle(); }
+        });
+      }
+    } catch { settle(); }
   }
+
   summary.addEventListener('click', event => {
     event.preventDefault();
     setOpen(!targetOpen);
   });
-  const settle = () => finish(targetOpen);
-  // Rotation/resize must not leave a stale pixel height or override user choice.
-  details.ownerDocument.defaultView.addEventListener('resize', settle);
-  if (reducedMotion.addEventListener) reducedMotion.addEventListener('change', settle);
-  else if (reducedMotion.addListener) reducedMotion.addListener(settle);
-  const initiallyOpen = targetOpen;
-  finish(false);
-  if (initiallyOpen) setOpen(true);
+  const interrupt = () => { if (running.size) settle(); };
+  doc.defaultView.addEventListener('resize', interrupt);
+  doc.addEventListener('fullscreenchange', interrupt);
+  doc.getElementById('fullscreenButton')?.addEventListener('click', interrupt);
+  if (reducedMotion.addEventListener) reducedMotion.addEventListener('change', interrupt);
+  else if (reducedMotion.addListener) reducedMotion.addListener(interrupt);
+  // The parser already chose the mobile state. Never close and replay it.
+  apply(targetOpen);
   return { setOpen, settle };
 }
 
