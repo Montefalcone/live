@@ -448,7 +448,7 @@ h1 .camera-name { display: block; white-space: nowrap; color: var(--accent); fon
 .postcard-link { display: none; }
 .christmas .postcard-link {
   display: inline-flex; gap: 9px; align-items: center; justify-content: center;
-  font: 550 12px/1.3 Montserrat, sans-serif; color: var(--accent);
+  font: 500 13px/1.3 var(--display); color: var(--accent);
   min-height: 44px; padding: 0; background: transparent; border: 0;
   position: absolute; top: 0; right: 0;
 }
@@ -462,23 +462,47 @@ h1 .camera-name { display: block; white-space: nowrap; color: var(--accent); fon
   @keyframes unfold { from { opacity: 0; transform: translateY(9px); } }
 }
 .postcard {
-  width: min(420px, 94vw); max-height: 96dvh; padding: 16px 21px 20px;
-  background: linear-gradient(150deg,#45222a,#24141e); box-shadow: 0 12px 60px #16040ca6;
+  width: min(442px,94vw); max-width: calc(100% - 20px);
+  max-height: 96vh; max-height: 96dvh; padding: 18px 22px 22px;
+  font: 400 16px/1.3 var(--display);
+  background: linear-gradient(160deg,#421721,#29121b 80%);
+  box-shadow: 0 16px 70px #10020a9e; border-color: #efc88d52;
 }
-.postcard::backdrop { background: #10070cc7; backdrop-filter: blur(7px); }
-.postcard h2 { font: 500 22px/1.3 var(--display); margin: 0 34px 14px 0; }
-.postcard .dialog-close { top: 8px; right: 8px; }
-.postcard canvas { display: block; width: min(100%, max(170px, calc(74dvh - 180px))); height: auto; margin: 0 auto 15px; box-shadow: 0 3px 14px #17081099; }
-.postcard label { font-size: 12px; font-weight: 550; }
-.postcard label span { font-weight: 400; color: var(--muted); }
-.postcard input { margin: 6px 0 12px; font-size: 16px; height: 44px; }
-.postcard .button { width: 100%; background: var(--accent); border: none; color: #381720; }
-.postcard .button:hover { background: var(--ink); }
-@media (orientation: landscape) and (max-height: 550px) and (min-width: 560px) {
-  .postcard { width: min(680px,95vw); }
-  #cardTools { display: grid; grid-template-columns: 43% 1fr; column-gap: 22px; align-content: center; }
-  .postcard canvas { grid-row: 1/5; width: min(100%, 55dvh); margin-bottom: 0; }
-  .postcard label { align-self: end; }
+.postcard::backdrop { background: #10070ccb; backdrop-filter: blur(7px); }
+.postcard h2 { font: 480 23px/1.2 var(--display); letter-spacing: -.025em; margin: 0 34px 16px 0; }
+.postcard .dialog-close { top: 9px; right: 9px; width: 44px; height: 44px; display:grid; place-items:center; }
+.postcard .dialog-close:hover { color: var(--accent); }
+.postcard canvas {
+  display:block; margin: 0 auto; height:auto; aspect-ratio: 4/5;
+  width: min(100%, max(154px, calc(76vh - 211px)));
+  width: min(100%, max(154px, calc(76dvh - 211px)));
+  border-radius: 4px; box-shadow: 0 6px 20px #15030980,0 0 0 1px #ffdeb442;
+}
+.card-editor { min-width: 0; margin-top: 16px; }
+.postcard label { display: block; font-size: 15px; font-weight: 480; }
+.postcard label span { font-size: 13px; font-weight: 350; color: var(--muted); }
+.postcard input { margin: 6px 0 14px; font-size: 16px; height: 44px; background:#210e16aa; border-radius: 9px; }
+.postcard input::placeholder { opacity:1; color:#d5b9b7; font-weight: 330; }
+.card-actions { display:grid; grid-template-columns: 1fr 1.15fr; gap: 10px; }
+.postcard .button { padding: 10px 6px; min-width:0; font: 500 15px/1.15 var(--display); gap: 7px; }
+.postcard .button-primary { background:var(--accent); border-color:var(--accent); color:#381720; }
+.postcard .button-primary:hover { background:var(--ink); }
+.postcard .button:disabled { cursor:progress; }
+.postcard #cardNotice { margin:12px 0 0; text-align:center; font-size:14px; line-height:1.28; }
+@media (max-width: 400px), (max-height: 670px) {
+  .postcard { padding: 15px 15px 16px; }
+  .postcard h2 { font-size: 20px; margin-bottom: 13px; }
+  .postcard .dialog-close { right: 4px; top: 5px; }
+  .card-editor { margin-top:12px; }
+  .postcard input { margin: 5px 0 10px; }
+  .card-actions { gap:8px; }
+  .postcard .button { font-size:14px; gap:5px; }
+}
+@media (orientation: landscape) and (max-height: 590px) and (min-width: 520px) {
+  .postcard { width: min(678px,95vw); }
+  #cardTools { display:grid; grid-template-columns: 41% 1fr; gap:18px; align-items:center; }
+  .postcard canvas { width:min(100%, calc(76dvh - 106px)); }
+  .card-editor { margin:0; }
 }
 @media (orientation: landscape) and (min-width: 901px) {
   .village .about-copy { grid-template-columns: 1fr 1.2fr .85fr; column-gap: 3vw; padding-bottom: 18px; }

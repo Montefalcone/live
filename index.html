@@ -40,12 +40,12 @@
   <link rel="preconnect" href="https://live.webcammontefalconedivalfortore.it">
   <link rel="preload" href="./assets/fonts/Montserrat-variable.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="./assets/fonts/BricolageGrotesque.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./assets/site.css?v=2.53">
+  <link rel="stylesheet" href="./assets/site.css?v=2.54">
   <script type="module" src="./js/interface.js?v=2.37"></script>
   <script src="./vendor/hls-1.7.3.min.js" defer></script>
   <script type="module" src="./js/app.js?v=2.50"></script>
   <script type="module" src="./js/sleigh.js?v=2.47"></script>
-  <script type="module" src="./js/cartolina.js?v=2.48"></script>
+  <script type="module" src="./js/cartolina.js?v=2.54"></script>
 </head>
 <body>
   <a class="skip-link" href="#player">Vai alla webcam</a>
@@ -180,15 +180,20 @@
   <dialog class="postcard" id="cardDialog" aria-labelledby="cardHeading">
     <form method="dialog">
       <h2 id="cardHeading">Cartolina di Natale</h2>
-      <button class="dialog-close" aria-label="Chiudi la cartolina" autofocus>×</button>
+      <button class="dialog-close" aria-label="Chiudi la cartolina" autofocus><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
     </form>
-    <p id="cardNotice" role="status">Preparazione della cartolina…</p>
     <div id="cardTools" hidden>
-      <canvas id="cardArt" width="1080" height="1350" role="img" aria-label="Buon Natale da Montefalcone di Val Fortore con le luminarie di Piazza Medaglia d’Oro"></canvas>
-      <label for="cardSignature">La tua firma <span>(facoltativa)</span></label>
-      <input id="cardSignature" type="text" maxlength="36" placeholder="Con affetto, …" autocomplete="off">
-      <a class="button button-primary" download="Natale-a-Montefalcone.jpg" id="saveCard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Salva cartolina</a>
+      <canvas id="cardArt" width="1620" height="2025" role="img" aria-label="Buon Natale da Montefalcone di Val Fortore con le luminarie di Piazza Medaglia d’Oro"></canvas>
+      <div class="card-editor">
+        <label for="cardSignature">La tua firma <span>(facoltativa)</span></label>
+        <input id="cardSignature" type="text" maxlength="36" placeholder="Con affetto, …" autocomplete="off" enterkeyhint="done">
+        <div class="card-actions">
+          <a class="button" download="Natale-a-Montefalcone.jpg" id="saveCard" aria-label="Salva cartolina"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Salva</a>
+          <button type="button" class="button button-primary" id="shareCard" aria-label="Condividi cartolina"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-share"/></svg>Condividi</button>
+        </div>
+      </div>
     </div>
+    <p id="cardNotice" role="status">Preparazione della cartolina…</p>
   </dialog>
   <dialog id="shareDialog"><form method="dialog"><button class="dialog-close" aria-label="Chiudi">×</button><h2>Condividi la webcam</h2><p>Copia questo indirizzo e invialo a chi vuoi.</p><input id="shareUrl" readonly aria-label="Indirizzo della webcam"><button class="button" value="close">Chiudi</button></form></dialog>
 </body>
