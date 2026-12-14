@@ -245,3 +245,42 @@ test('a transient waiting event leaves no delayed UI change after pausing or hid
     assert.equal(s.clock.jobs.size, 0);
   }
 });
+
+test('after buffering the diagnostic includes elapsed stall time and decoded frames', () => {
+  const s = setup();
+  s.video.getVideoPlaybackQuality=()=>({droppedVideoFrames:2,totalVideoFrames:300});
+  play(s); s.clock.tick(3250); s.video.progress(2);
+  const d=s.player.getDiagnostics();
+  assert.equal(d.transport,'hls.js');
+  assert.equal(d.events.find(e=>e.event==='resumed').stallMs,3250);
+  assert.equal(d.droppedFrames,2); assert.equal(d.totalFrames,300);
+});
+test('an error-related media pause must not disable automatic retry', () => {
+  const s=setup({native:true}); play(s);
+  s.video.error={code:2}; s.video.pause(); s.video.dispatchEvent(new Event('error'));
+  assert.equal(s.player.wanted,true);
+  assert.equal(s.player.getDiagnostics().events.find(e=>e.event==='video-error').code,2);
+  s.clock.tick(2000); assert.equal(s.player.state,'loading');
+});
+test('the shipped HLS options use seconds and slow fragment events do not retain URLs',()=>{
+  const s=setup();
+  const Default=s.player.Hls;
+  class Engine extends Default {
+    static Events={...Default.Events,FRAG_LOADED:'fragment'};
+    static DefaultConfig={loader:class {}};
+    constructor(config){super(); this.options=config;}
+  }
+  s.player.Hls=Engine;play(s);
+  const instance=s.instances[0];
+  assert.equal(instance.options.liveSyncDuration,10);
+  assert.equal(instance.options.liveMaxLatencyDuration,13);
+  assert.equal(instance.options.liveSyncDurationCount,undefined);
+  assert.equal(instance.options.liveMaxLatencyDurationCount,undefined);
+  assert.equal(typeof instance.options.pLoader,'function');
+  instance.emit('fragment',{frag:{sn:123,url:'https://test.invalid/private',type:'main',duration:2,
+    stats:{loading:{start:10,first:500,end:2300}}}});
+  const report=s.player.getDiagnostics();
+  assert.equal(report.lastSegment.loadMs,2290);
+  assert.ok(report.events.some(e=>e.event==='slow-segment'&&e.firstByteMs===490));
+  assert.equal(JSON.stringify(report).includes('private'),false);
+});

@@ -1,3 +1,5 @@
+import { playlistLoader } from './hls-timing.js?v=2.50';
+
 const realClock = {
   now: () => performance.now(),
   setTimeout: (fn, ms) => setTimeout(fn, ms),
@@ -30,6 +32,9 @@ export class LivePlayer {
     this.cleanups = [];
     this.diagnosticsStartedAt = new Date().toISOString();
     this.diagnostics = [];
+    this.transport = null;
+    this.playlist = null;
+    this.lastSegment = null;
     this.bufferPhase = null;
   }
 
@@ -45,14 +50,19 @@ export class LivePlayer {
   }
 
   _record(event, details = {}) {
-    this.diagnostics.push({ atMs: Math.round(this.clock.now()), event,
+    this.diagnostics.push({ utc: new Date().toISOString(), atMs: Math.round(this.clock.now()), event,
       videoTime: Math.round((this.video.currentTime || 0) * 1000) / 1000,
       bufferAhead: this._bufferAhead(), readyState: this.video.readyState, ...details });
     if (this.diagnostics.length > 80) this.diagnostics.shift();
   }
 
   getDiagnostics() {
-    return { startedAt: this.diagnosticsStartedAt, state: this.state,
+    const quality = this.video.getVideoPlaybackQuality?.();
+    return { version: '2.50', transport: this.transport,
+      playlist: this.playlist && { ...this.playlist },
+      lastSegment: this.lastSegment && { ...this.lastSegment },
+      droppedFrames: quality?.droppedVideoFrames ?? null, totalFrames: quality?.totalVideoFrames ?? null,
+      startedAt: this.diagnosticsStartedAt, state: this.state,
       online: this.online, bufferAhead: this._bufferAhead(), events: this.diagnostics.map(entry => ({ ...entry })) };
   }
 
@@ -141,11 +151,13 @@ export class LivePlayer {
     if (!this.online) { this._state('offline', { reason: 'network' }); return; }
     const token = this.generation;
     const active = () => token === this.generation && this.wanted && !this.disposed;
+    this.playlist = this.lastSegment = null;
     this._state('loading');
     const started = this.clock.now();
     let lastProgress = started;
     let lastTime = this.video.currentTime;
     let hasProgress = false;
+    let stallStart = 0;
     let stableSince = null;
     let mediaRecoveries = 0;
     const progress = () => {
@@ -157,6 +169,7 @@ export class LivePlayer {
       if (stableSince === null) stableSince = lastProgress;
       // A successful play() promise alone must not reset repeated failures.
       if (lastProgress - stableSince >= 15000) this.attempts = 0;
+      if (this.state === 'buffering') this._record('resumed', { stallMs: Math.round(lastProgress - stallStart) });
       this._state('playing');
     };
     const buffer = () => {
@@ -165,6 +178,7 @@ export class LivePlayer {
       // Only cover the picture after a sustained lack of video progress.
       progress();
       if (!hasProgress || this.clock.now() - lastProgress < BUFFERING_DELAY_MS) return;
+      if (this.state !== 'buffering') stallStart = lastProgress;
       stableSince = null;
       const phase = this.clock.now() - lastProgress < BUFFERING_OVERLAY_MS ? 'brief' : 'extended';
       if (this.state !== 'buffering' || this.bufferPhase !== phase) this._state('buffering', { phase });
@@ -190,9 +204,13 @@ export class LivePlayer {
     this._listen('waiting', buffer);
     this._listen('stalled', buffer);
     this._listen('ended', fail);
-    this._listen('error', fail);
+    this._listen('error', () => {
+      if (!active()) return;
+      this._record('video-error', { code: this.video.error?.code ?? null });
+      fail('media-event');
+    });
     // Native video controls (e.g. iOS fullscreen) must respect a user's pause too.
-    this._listen('pause', () => { if (active() && hasProgress && !this.video.ended) this.pause(); });
+    this._listen('pause', () => { if (active() && hasProgress && !this.video.ended && !this.video.error && this.video.paused) this.pause(); });
     this.watchTimer = this.clock.setInterval(() => {
       if (!active()) return;
       progress();
@@ -203,24 +221,51 @@ export class LivePlayer {
     }, 1000);
 
     try {
-      if (this.video.canPlayType('application/vnd.apple.mpegurl')) {
+      const native = this.video.canPlayType('application/vnd.apple.mpegurl');
+      // Keep native playback on Apple devices. Prefer the managed HLS.js
+      // pipeline on Chromium where both implementations may be advertised.
+      const chromium = /(?:Chrome|Chromium)\//.test(globalThis.navigator?.userAgent || '');
+      if (native && !(chromium && this.Hls?.isSupported())) {
+        this.transport = 'native';
         this.video.src = this.url;
         this.video.load();
         play();
       } else if (this.Hls?.isSupported()) {
+        this.transport = 'hls.js';
         const Hls = this.Hls;
+        const Base = Hls.DefaultConfig?.loader;
+        const observe = timing => {
+          if (!active()) return;
+          const previous = this.playlist;
+          if (!previous || previous.declared !== timing.declared || previous.effective !== timing.effective) {
+            this._record('playlist-timing', timing);
+          } else if (timing.sequence < previous.sequence) {
+            this._record('playlist-reset', { sequence: timing.sequence });
+          }
+          this.playlist = { ...timing, repeats: previous?.sequence === timing.sequence ? previous.repeats + 1 : 0 };
+        };
         const instance = new Hls({
+          ...(Base ? { pLoader: playlistLoader(Base, observe) } : {}),
           enableWorker: true,
           lowLatencyMode: false,
           backBufferLength: 4,
           maxBufferLength: 12,
           maxMaxBufferLength: 24,
-          liveSyncDurationCount: 3,
-          liveMaxLatencyDurationCount: 6,
-          maxLiveSyncPlaybackRate: 1.05,
+          liveSyncDuration: 10,
+          liveMaxLatencyDuration: 13,
           capLevelToPlayerSize: true,
         });
         this.hls = instance;
+        if (Hls.Events.FRAG_LOADED) instance.on(Hls.Events.FRAG_LOADED, (_event, data) => {
+          const frag = data?.frag;
+          if (!active() || frag?.type !== 'main' || !Number.isFinite(frag.sn)) return;
+          const time = frag.stats?.loading;
+          if (!Number.isFinite(time?.start) || !Number.isFinite(time?.end)) return;
+          this.lastSegment = { sequence: frag.sn, duration: frag.duration,
+            loadMs: Math.round(time.end - time.start),
+            firstByteMs: Number.isFinite(time.first) ? Math.round(time.first - time.start) : null };
+          if (this.lastSegment.loadMs >= frag.duration * 1000) this._record('slow-segment', this.lastSegment);
+        });
         instance.on(Hls.Events.MEDIA_ATTACHED, () => { if (active()) instance.loadSource(this.url); });
         instance.on(Hls.Events.MANIFEST_PARSED, play);
         instance.on(Hls.Events.ERROR, (_event, data) => {
