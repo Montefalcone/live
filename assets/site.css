@@ -100,13 +100,13 @@ html.christmas {
   inset: -498px -26px 0;
   background-image: url('./images/neve-bianca.svg');
   background-size: 840px 496px;
-  opacity: .49;
+  opacity: .59;
   animation: neve-vicina 41s linear -9s infinite;
 }
 .christmas .ambient::before {
   background-size: 672px 396px;
   background-position: 84px 30px;
-  opacity: .31;
+  opacity: .37;
   animation: neve-lontana 60s linear -19s infinite;
 }
 @keyframes neve-vicina {
@@ -175,18 +175,20 @@ main { min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
 h1 { font: 400 clamp(32px, 3.2vw, 57px)/1.04 var(--display); letter-spacing: -.055em; }
 h1 .camera-name { display: block; white-space: nowrap; color: var(--accent); font-style: italic; }
 .local-time {
+  font-family: var(--display);
+  font-weight: 350;
   display: grid; grid-template-columns: auto 1fr; align-items: baseline;
   text-align: left; gap: 6px 12px; margin-top: clamp(20px, 4vh, 46px);
   border-left: 1px solid var(--accent); padding: 0 0 0 14px;
 }
 .local-time > .clock-label:first-child {
   display: block; grid-column: 1 / -1; color: var(--muted);
-  font: 500 .8125rem/1.35 Montserrat, Arial, sans-serif;
+  font-size: .8125rem; line-height: 1.35;
   letter-spacing: .015em;
 }
-.local-time time { font: 500 1.5rem/1.1 Montserrat, Arial, sans-serif; letter-spacing: -.025em; font-variant-numeric: tabular-nums; }
+.local-time time { font-size: 1.5rem; font-weight: inherit; line-height: 1.1; letter-spacing: -.015em; font-variant-numeric: tabular-nums; }
 .local-time #localDate {
-  font: 500 .875rem/1.4 Montserrat, Arial, sans-serif;
+  font-size: .875rem; line-height: 1.4;
   letter-spacing: normal; color: var(--ink);
 }
 .player-slot {
@@ -252,7 +254,7 @@ h1 .camera-name { display: block; white-space: nowrap; color: var(--accent); fon
   h1 { font-size: clamp(26px, 6.8vw, 37px); }
   .local-time { display: flex; align-items: baseline; gap: 8px; border: 0; padding: 0; margin-top: 10px; }
   .local-time .clock-label, .local-time #localDate { font-size: .75rem; }
-  .local-time time { font: 600 .84rem/1.4 Montserrat, sans-serif; }
+  .local-time time { font-size: .84rem; line-height: 1.4; }
   .player-slot { max-width: 100%; }
   .about summary { min-height: 44px; padding: 10px 0; }
 }
@@ -610,7 +612,7 @@ h1 .camera-name { display: block; white-space: nowrap; color: var(--accent); fon
   .live-button { font-size: 10px; white-space: nowrap; padding-inline: 2px; }
 }
 
-/* Separate the display face from the interface, including the clock. */
+/* The title and local time share the same variable display face. */
 .intro h1 {
   font-family: var(--display);
   font-size: clamp(24px, 3.32vw, 55px);
