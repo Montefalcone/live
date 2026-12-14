@@ -1,4 +1,4 @@
-import { createLandscapeController, playbackPresentation } from './interface.js?v=2.55';
+import { playbackPresentation } from './interface.js?v=2.56';
 import { CAMERA, SHARE_URL } from './config.js?v=2.30';
 import { createPrivacyLayer } from './privacy.js?v=2.47';
 import { PRIVACY_CALIBRATION } from './privacy-calibration.js?v=2.45';
@@ -9,7 +9,6 @@ const video = $('liveVideo');
 const viewer = $('player');
 let nativeFullscreen = false;
 let toastTimer;
-let fullscreenBusy = false;
 let privacy = null;
 
 const messages = {
@@ -72,7 +71,6 @@ $('playButton').addEventListener('click', () => player.wanted ? player.pause() :
 $('liveButton').addEventListener('click', () => player.reconnect());
 video.addEventListener('loadedmetadata', () => {
   if (video.videoHeight) $('qualityLabel').textContent = `${video.videoHeight}p · Originale`;
-  fitVideoSurface();
 });
 
 function visiblePlayback() {
@@ -88,90 +86,8 @@ window.addEventListener('offline', () => player.setOnline(false));
 window.addEventListener('pagehide', () => player.setHidden(true));
 window.addEventListener('pageshow', syncVisibility);
 
-// Inline: video and canvas share the same contain box inside the viewport-fit frame.
-// Fullscreen: explicitly contain their shared surface, preserving the full picture.
-function fitVideoSurface() {
-  const aspect = video.videoWidth && video.videoHeight ? video.videoWidth / video.videoHeight : 16 / 9;
-  const stage = $('playerStage');
-  const surface = $('videoSurface');
-  viewer.style.setProperty('--video-aspect', String(aspect));
-  const full = document.fullscreenElement === viewer || nativeFullscreen || viewer.classList.contains('is-fullscreen-fallback');
-  if (!full) {
-    surface.style.width = '100%';
-    surface.style.height = '100%';
-    return;
-  }
-  const bounds = stage.getBoundingClientRect();
-  const width = Math.min(bounds.width, bounds.height * aspect);
-  surface.style.width = `${width}px`;
-  surface.style.height = `${width / aspect}px`;
-}
-if ('ResizeObserver' in window) {
-  const layoutObserver = new ResizeObserver(fitVideoSurface);
-  for (const id of ['playerSlot', 'playerStage', 'playerToolbar']) layoutObserver.observe($(id));
-}
-window.addEventListener('resize', fitVideoSurface);
-video.addEventListener('resize', fitVideoSurface);
-// Fallback for older browsers without ResizeObserver; measurements include text wrapping.
-$('aboutVillage').addEventListener('toggle', fitVideoSurface);
-fitVideoSurface();
-
-const landscape = createLandscapeController({
-  orientation: window.screen.orientation,
-  isFullscreen: () => Boolean(document.fullscreenElement === viewer || nativeFullscreen || viewer.classList.contains('is-fullscreen-fallback')),
-  isMobile: () => window.matchMedia('(pointer: coarse)').matches,
-});
-window.addEventListener('pagehide', () => landscape.exit());
-
-function fullState() {
-  const full = Boolean(document.fullscreenElement || nativeFullscreen || viewer.classList.contains('is-fullscreen-fallback'));
-  if (!full) landscape.exit();
-  $('fullscreenButton').setAttribute('aria-label', full ? 'Esci da schermo intero' : 'Schermo intero');
-  $('fullscreenButton').title = full ? 'Esci da schermo intero' : 'Schermo intero';
-  fitVideoSurface();
-}
-function exitFallback() {
-  viewer.classList.remove('is-fullscreen-fallback');
-  document.body.classList.remove('fallback-open');
-  fullState();
-}
-$('fullscreenButton').addEventListener('click', async () => {
-  if (fullscreenBusy) return;
-  fullscreenBusy = true;
-  try {
-    if (document.fullscreenElement) { await document.exitFullscreen(); return; }
-    if (viewer.classList.contains('is-fullscreen-fallback')) { exitFallback(); return; }
-    if (viewer.requestFullscreen) {
-      try { await viewer.requestFullscreen(); void landscape.enter(); return; } catch { /* Use the fallback below. */ }
-    }
-    // Keep the composite in the page when native wrapper fullscreen is unavailable.
-    // Native video fullscreen and PiP cannot carry this separate cosmetic layer.
-    if (!CAMERA.privacyAdaptive && video.webkitEnterFullscreen && video.readyState >= 2) {
-      try { video.webkitEnterFullscreen(); return; } catch { /* CSS fallback. */ }
-    }
-    viewer.classList.add('is-fullscreen-fallback');
-    document.body.classList.add('fallback-open');
-    void landscape.enter();
-  } finally { fullscreenBusy = false; fullState(); }
-});
-document.addEventListener('fullscreenchange', fullState);
-video.addEventListener('webkitbeginfullscreen', () => { nativeFullscreen = true; video.controls = true; syncVisibility(); fullState(); void landscape.enter(); });
-video.addEventListener('webkitendfullscreen', () => { nativeFullscreen = false; video.controls = false; syncVisibility(); fullState(); });
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape') exitFallback();
-  if (event.key === 'Tab' && viewer.classList.contains('is-fullscreen-fallback')) {
-    const buttons = [...viewer.querySelectorAll('button')].filter(button => !button.hidden && button.getClientRects().length);
-    const first = buttons[0];
-    const last = buttons.at(-1);
-    if (first && (!viewer.contains(document.activeElement) || (event.shiftKey && document.activeElement === first))) {
-      event.preventDefault();
-      (event.shiftKey ? last : first).focus();
-    } else if (last && !event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  }
-});
+video.addEventListener('webkitbeginfullscreen', () => { nativeFullscreen = true; syncVisibility(); });
+video.addEventListener('webkitendfullscreen', () => { nativeFullscreen = false; video.controls = false; syncVisibility(); });
 
 function showToast(text) {
   clearTimeout(toastTimer);

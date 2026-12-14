@@ -1,3 +1,5 @@
+import { installFullscreen, mobileDevice } from './fullscreen.js?v=2.56';
+
 // Request inline playback for the composite player. Browser-owned PiP can
 // override this request, so also leave it through each supported API.
 export function preventPictureInPicture(video, doc = video?.ownerDocument) {
@@ -147,9 +149,31 @@ export function enhanceDisclosure(details, reducedMotion) {
   const interrupt = () => { if (running.size) settle(); };
   doc.defaultView.addEventListener('resize', interrupt);
   doc.addEventListener('fullscreenchange', interrupt);
+  doc.getElementById('player')?.addEventListener('viewerexpand', interrupt);
   doc.getElementById('fullscreenButton')?.addEventListener('click', interrupt);
   if (reducedMotion.addEventListener) reducedMotion.addEventListener('change', interrupt);
   else if (reducedMotion.addListener) reducedMotion.addListener(interrupt);
+  // On handsets a tall open description would push the landscape page below
+  // the fold on exit. Remember the user's choice separately in each orientation.
+  const view = doc.defaultView;
+  if (view.matchMedia) {
+    const wide = view.matchMedia('(orientation: landscape)');
+    const touch = view.matchMedia('(pointer: coarse)');
+    let portraitOpen = wide.matches ? view.matchMedia('(max-height: 900px)').matches : targetOpen;
+    let landscapeOpen = wide.matches && targetOpen;
+    const turn = () => {
+      if (!mobileDevice(view.navigator, touch.matches)) return;
+      if (wide.matches) {
+        portraitOpen = targetOpen;
+        setOpen(landscapeOpen, false);
+      } else {
+        landscapeOpen = targetOpen;
+        setOpen(portraitOpen, false);
+      }
+    };
+    if (wide.addEventListener) wide.addEventListener('change', turn);
+    else wide.addListener(turn);
+  }
   // The parser already chose the mobile state. Never close and replay it.
   apply(targetOpen);
   return { setOpen, settle };
@@ -197,6 +221,7 @@ if (typeof document !== 'undefined') {
   limitPlayerZoom(document.getElementById('player'));
   const details = document.getElementById('aboutVillage');
   if (details) enhanceDisclosure(details, reducedMotion);
+  installFullscreen(createLandscapeController);
 }
 // Preserve the current protected picture through a brief stall. Longer stalls
 // get an explicit message; initial loading still uses the corrected poster.
