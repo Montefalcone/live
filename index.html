@@ -39,11 +39,12 @@
   <link rel="manifest" href="./site.webmanifest?v=2.42">
   <link rel="preconnect" href="https://live.webcammontefalconedivalfortore.it">
   <link rel="preload" href="./assets/fonts/Montserrat-variable.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="./assets/site.css?v=2.47">
+  <link rel="stylesheet" href="./assets/site.css?v=2.48">
   <script type="module" src="./js/interface.js?v=2.37"></script>
   <script src="./vendor/hls-1.7.3.min.js" defer></script>
   <script type="module" src="./js/app.js?v=2.47"></script>
   <script type="module" src="./js/sleigh.js?v=2.47"></script>
+  <script type="module" src="./js/cartolina.js?v=2.48"></script>
 </head>
 <body>
   <a class="skip-link" href="#player">Vai alla webcam</a>
@@ -158,7 +159,13 @@
       </section>
       </div>
       </div>
+      <div class="village">
       <details class="about" id="aboutVillage"><summary>Scopri Montefalcone <span aria-hidden="true">+</span></summary><div class="about-copy"><p><strong>Montefalcone di Val Fortore</strong> è un comune della provincia di Benevento, situato nell'entroterra campano. Con circa 1.250 abitanti, è il comune più alto della provincia e si distingue per il suo patrimonio storico e paesaggistico.</p><p>Di origini normanne, era conosciuto come <em>Mons Falconis</em>, nome probabilmente legato alla famiglia Falcone. Nel corso dei secoli fu governato da diverse famiglie nobili, tra cui i Mansella, i Caracciolo e i Loffredo. Nel 1439 il castello ospitò il re Alfonso d'Aragona.</p><p>Ancora oggi, il borgo conserva la propria identità storica e le tradizioni locali, testimoniando il ricco patrimonio culturale del Fortore.</p></div></details>
+        <button type="button" class="postcard-link" id="makeCard" aria-haspopup="dialog" aria-controls="cardDialog" hidden>
+          <svg width="26" height="22" viewBox="0 0 28 24" aria-hidden="true"><path d="M2 7h15m8 5v9H2V7l11.5 8L20 10.5M2 21l8-8m15 8-8-8"/><path fill="currentColor" stroke="none" d="M22 0Q22.7 5.3 28 6Q22.7 6.7 22 12Q21.3 6.7 16 6Q21.3 5.3 22 0Z"/></svg>
+          <span>Crea <span>la tua </span>cartolina<span> di Natale</span></span>
+        </button>
+      </div>
       <script>
         // Set the initial state once; subsequent user toggles stay under user control.
         document.getElementById('aboutVillage').open = window.matchMedia(
@@ -169,6 +176,19 @@
     </main>
   </div>
   <p class="sr-only" id="playerAnnouncement" role="status" aria-live="polite"></p><div class="toast" id="toast" role="status" hidden></div>
+  <dialog class="postcard" id="cardDialog" aria-labelledby="cardHeading">
+    <form method="dialog">
+      <h2 id="cardHeading">Cartolina di Natale</h2>
+      <button class="dialog-close" aria-label="Chiudi la cartolina" autofocus>×</button>
+    </form>
+    <p id="cardNotice" role="status">Preparazione della cartolina…</p>
+    <div id="cardTools" hidden>
+      <canvas id="cardArt" width="1080" height="1350" role="img" aria-label="Buon Natale da Montefalcone di Val Fortore con le luminarie di Piazza Medaglia d’Oro"></canvas>
+      <label for="cardSignature">La tua firma <span>(facoltativa)</span></label>
+      <input id="cardSignature" type="text" maxlength="36" placeholder="Con affetto, …" autocomplete="off">
+      <a class="button button-primary" download="Natale-a-Montefalcone.jpg" id="saveCard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Salva cartolina</a>
+    </div>
+  </dialog>
   <dialog id="shareDialog"><form method="dialog"><button class="dialog-close" aria-label="Chiudi">×</button><h2>Condividi la webcam</h2><p>Copia questo indirizzo e invialo a chi vuoi.</p><input id="shareUrl" readonly aria-label="Indirizzo della webcam"><button class="button" value="close">Chiudi</button></form></dialog>
 </body>
 </html>
