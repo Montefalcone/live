@@ -1,7 +1,7 @@
 import { playbackPresentation } from '../js/interface.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { enhanceDisclosure, limitPlayerZoom, preventPictureInPicture } from '../js/interface.js';
+import { enhanceDisclosure, limitPageZoom, preventPictureInPicture } from '../js/interface.js';
 
 function disclosureSetup({open = false, reduced = false, supported = true} = {}) {
   const view = new EventTarget();
@@ -101,28 +101,38 @@ test('reduced motion and missing animation API preserve working manual toggles',
   media.dispatchEvent(new Event('change'));
   assert.equal(details.open,false);
 });
-test('player cancels local zoom gestures but preserves scrolling, single touches and control clicks', () => {
-  const viewer = new EventTarget();
+test('document cancels zoom gestures but preserves scrolling, single touches and control clicks', () => {
+  const root = new EventTarget();
   const outside = new EventTarget();
-  limitPlayerZoom(viewer);
+  limitPageZoom(root);
   function dispatch(target, name, values = {}, cancelable = true) {
     const event = Object.assign(new Event(name, { cancelable }), values);
     target.dispatchEvent(event);
     return event.defaultPrevented;
   }
   for (const name of ['gesturestart', 'gesturechange', 'gestureend', 'dblclick']) {
-    assert.equal(dispatch(viewer, name), true, name);
-    assert.equal(dispatch(outside, name), false, 'outside the player remains unaffected');
+    assert.equal(dispatch(root, name), true, name);
+    assert.equal(dispatch(outside, name), false, 'other documents remains unaffected');
   }
-  assert.equal(dispatch(viewer, 'wheel', { ctrlKey: true }), true);
-  assert.equal(dispatch(viewer, 'wheel', { metaKey: true }), true);
-  assert.equal(dispatch(viewer, 'wheel'), false);
+  assert.equal(dispatch(root, 'wheel', { ctrlKey: true }), true);
+  assert.equal(dispatch(root, 'wheel', { metaKey: true }), true);
+  assert.equal(dispatch(root, 'wheel'), false);
   for (const name of ['touchstart', 'touchmove']) {
-    assert.equal(dispatch(viewer, name, { touches: [{}, {}] }), true);
-    assert.equal(dispatch(viewer, name, { touches: [{}] }), false);
+    assert.equal(dispatch(root, name, { touches: [{}, {}] }), true);
+    assert.equal(dispatch(root, name, { touches: [{}] }), false);
   }
-  assert.equal(dispatch(viewer, 'click'), false);
-  assert.equal(dispatch(viewer, 'gesturechange', {}, false), false);
+  for (const key of ['+', '-', '=', '−']) {
+    assert.equal(dispatch(root,'keydown',{ctrlKey:true,key}),true);
+    assert.equal(dispatch(root,'keydown',{metaKey:true,key}),true);
+    assert.equal(dispatch(root,'keydown',{key}),false);
+  }
+  for (const key of ['0','c','v','a','Tab','Escape']) {
+    assert.equal(dispatch(root,'keydown',{ctrlKey:true,key}),false);
+  }
+  assert.equal(dispatch(root,'keydown',{ctrlKey:true,altKey:true,key:'+'}),false);
+  assert.equal(dispatch(root,'keydown',{ctrlKey:true,code:'NumpadSubtract'}),true);
+  assert.equal(dispatch(root, 'click'), false);
+  assert.equal(dispatch(root, 'gesturechange', {}, false), false);
 });
 
 

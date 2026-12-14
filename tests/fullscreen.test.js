@@ -55,7 +55,6 @@ test('handsets never reveal the site in landscape, even on native exit or after 
       assert.equal(mode.sideways,true);
       assert.equal(mode.overlay,!native);
       assert.equal(mode.button,supported || native);
-      assert.equal(!!mode.hint,!native && !supported);
       assert.equal(mode.exitNative,false);
     }
   }
@@ -64,17 +63,25 @@ test('portrait restores the site even when a pending native request succeeds lat
   for (const native of [true,false]) {
     const mode = presentation({mobile:true,wide:false,native,supported:true});
     assert.equal(mode.exitNative,native);
-    assert.equal(mode.button,false);
+    assert.equal(mode.button,true);
     assert.equal(mode.overlay,false);
-    assert.equal(mode.hint,'Ruota lo schermo');
   }
 });
 test('desktop fullscreen stays manual in either orientation', () => {
-  for (const wide of [true,false]) for (const desktopOverlay of [true,false]) {
-    const mode = presentation({mobile:false,wide,native:false,supported:false,desktopOverlay});
+  for (const wide of [true,false]) for (const manualOverlay of [true,false]) {
+    const mode = presentation({mobile:false,wide,native:false,supported:false,manualOverlay});
     assert.equal(mode.button,true);
-    assert.equal(mode.overlay,desktopOverlay);
-    assert.equal(mode.hint,'');
+    assert.equal(mode.overlay,manualOverlay);
     assert.equal(mode.sideways,false);
+  }
+});
+
+test('single portrait control supports manual fullscreen and fallback', () => {
+  for (const supported of [true,false]) {
+    const mode = presentation({mobile:true,wide:false,native:supported,supported,
+      manualOverlay:!supported,portraitRequest:true});
+    assert.equal(mode.button,true);
+    assert.equal(mode.exitNative,false);
+    assert.equal(mode.overlay,!supported);
   }
 });

@@ -5,17 +5,15 @@ export function mobileDevice(nav, coarse) {
     (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1);
 }
 
-// The orientation decides what is visible. Native fullscreen changes browser
-// chrome only. Its loss must never reveal the site while a phone is sideways.
-export function presentation({mobile, wide, native, supported, desktopOverlay}) {
+// Landscape is always immersive on mobile. In portrait only a deliberate
+// tap can start a session. A trip through landscape clears that intent.
+export function presentation({mobile, wide, native, supported, manualOverlay = false, portraitRequest = false}) {
   const sideways = mobile && wide;
   return {
     sideways,
-    overlay: !native && (sideways || (!mobile && desktopOverlay)),
-    exitNative: mobile && !wide && native,
-    button: !mobile || (wide && (native || supported)),
-    hint: !mobile ? '' : !wide ? 'Ruota lo schermo' :
-      !native && !supported ? 'Ruota per tornare al sito' : '',
+    overlay: !native && (sideways || manualOverlay),
+    exitNative: mobile && !wide && native && !portraitRequest,
+    button: !sideways || native || supported,
   };
 }
 
@@ -26,7 +24,6 @@ export function installFullscreen() {
   const surface = get('videoSurface');
   const video = get('liveVideo');
   const toggle = get('fullscreenButton');
-  const hint = get('rotateHint');
   const wide = matchMedia('(orientation: landscape)');
   const mobile = mobileDevice(navigator, matchMedia('(pointer: coarse)').matches);
   document.documentElement.classList.toggle('handheld', mobile);
@@ -39,7 +36,8 @@ export function installFullscreen() {
   const exit = document.exitFullscreen || document.webkitExitFullscreen;
   const supported = () => Boolean(request && exit && !rejected &&
     (document.fullscreenEnabled ?? document.webkitFullscreenEnabled ?? true));
-  let desktopOverlay = false, busy = false, rejected = false, sideways = false;
+  let portraitRequest = false, manualOverlay = false;
+  let busy = false, rejected = false, sideways = false;
   let wakeTimer, frame, restoreFocus, suspended;
 
   function fit() {
@@ -93,7 +91,14 @@ export function installFullscreen() {
   }
 
   function sync() {
-    const mode = presentation({mobile,wide:wide.matches,native:native(),supported:supported(),desktopOverlay});
+    if (mobile && wide.matches) {
+      portraitRequest = false;
+      manualOverlay = false;
+    } else if (!busy && !native() && !manualOverlay) {
+      portraitRequest = false;
+    }
+    const mode = presentation({mobile,wide:wide.matches,native:native(),supported:supported(),
+      manualOverlay,portraitRequest});
     const entering = mode.sideways && !sideways;
     sideways = mode.sideways;
     const on = native() || mode.overlay;
@@ -112,14 +117,12 @@ export function installFullscreen() {
         document.querySelector(selector)?.toggleAttribute('inert', on);
       }
     }
-    const collapse = native() || desktopOverlay;
+    const collapse = native() || manualOverlay;
     const label = collapse ? 'Esci da schermo intero' : 'Schermo intero';
     toggle.hidden = !mode.button;
     toggle.title = label;
     toggle.setAttribute('aria-label', label);
     toggle.querySelector('use').setAttribute('href', collapse ? '#i-collapse' : '#i-expand');
-    hint.hidden = !mode.hint;
-    hint.lastElementChild.textContent = mode.hint;
     fit();
     wake();
     if (changed && on && !viewer.contains(document.activeElement)) viewer.focus({preventScroll:true});
@@ -149,16 +152,17 @@ export function installFullscreen() {
   }
 
   async function enterNative(automatic = false) {
-    if (busy || (mobile && !wide.matches)) return;
+    if (busy) return;
+    portraitRequest = mobile && !wide.matches && !automatic;
     busy = true;
     try {
       if (supported()) {
         // Request the wrapper, never the uncomposited video.
         await request.call(viewer);
-      } else if (!mobile) desktopOverlay = true;
+      } else manualOverlay = !mobile || portraitRequest;
     } catch {
       if (!automatic) rejected = true;
-      if (!mobile) desktopOverlay = true;
+      manualOverlay = !mobile || portraitRequest;
     } finally {
       busy = false;
       sync();
@@ -168,7 +172,7 @@ export function installFullscreen() {
   toggle.addEventListener('click', () => {
     if (busy) return;
     if (native()) void leaveNative();
-    else if (desktopOverlay) { desktopOverlay = false; sync(); }
+    else if (manualOverlay) { manualOverlay = false; sync(); }
     else void enterNative();
   });
   for (const type of ['fullscreenchange','webkitfullscreenchange']) document.addEventListener(type, sync);
@@ -183,8 +187,8 @@ export function installFullscreen() {
   for (const type of ['pointerdown','pointermove','focusin','keydown']) viewer.addEventListener(type, wake, {passive:true});
   document.addEventListener('keydown', event => {
     if (!full() || native()) return;
-    if (event.key === 'Escape' && desktopOverlay) {
-      desktopOverlay = false;
+    if (event.key === 'Escape' && manualOverlay) {
+      manualOverlay = false;
       sync();
     }
     if (event.key !== 'Tab') return;

@@ -1,4 +1,4 @@
-import { installFullscreen, mobileDevice } from './fullscreen.js?v=2.57';
+import { installFullscreen, mobileDevice } from './fullscreen.js?v=2.58';
 
 // Request inline playback for the composite player. Browser-owned PiP can
 // override this request, so also leave it through each supported API.
@@ -32,23 +32,30 @@ export function preventPictureInPicture(video, doc = video?.ownerDocument) {
   };
 }
 
-// Best effort inside the page only: browser/OS zoom and native video fullscreen
-// cannot be secured by page JavaScript. Privacy masks belong in the source video.
-export function limitPlayerZoom(viewer) {
-  if (!viewer) return;
+// Only cancel zoom gestures delivered to the document. Browser UI and
+// system magnification remain available. Normal panning and taps stay native.
+export function limitPageZoom(root) {
   const prevent = event => { if (event.cancelable) event.preventDefault(); };
-  const options = { passive: false, capture: true };
-  viewer.addEventListener('wheel', event => {
+  const options = { passive:false, capture:true };
+  root.addEventListener('wheel', event => {
     if (event.ctrlKey || event.metaKey) prevent(event);
   }, options);
-  for (const name of ['gesturestart', 'gesturechange', 'gestureend', 'dblclick']) {
-    viewer.addEventListener(name, prevent, options);
+  root.addEventListener('keydown', event => {
+    if ((!event.ctrlKey && !event.metaKey) || event.altKey || event.isComposing) return;
+    if (['+', '=', '-', '−'].includes(event.key) ||
+        ['NumpadAdd', 'NumpadSubtract'].includes(event.code)) prevent(event);
+  }, options);
+  for (const name of ['gesturestart', 'gesturechange', 'gestureend']) {
+    root.addEventListener(name, prevent, options);
   }
   for (const name of ['touchstart', 'touchmove']) {
-    viewer.addEventListener(name, event => {
+    root.addEventListener(name, event => {
       if (event.touches.length > 1) prevent(event);
     }, options);
   }
+  root.addEventListener('dblclick', event => {
+    if (!event.target?.closest?.('input, textarea, [contenteditable]')) prevent(event);
+  }, options);
 }
 
 export function enhanceDisclosure(details, reducedMotion) {
@@ -182,7 +189,7 @@ export function enhanceDisclosure(details, reducedMotion) {
 if (typeof document !== 'undefined') {
   preventPictureInPicture(document.getElementById('liveVideo'), document);
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  limitPlayerZoom(document.getElementById('player'));
+  limitPageZoom(document);
   const details = document.getElementById('aboutVillage');
   if (details) enhanceDisclosure(details, reducedMotion);
   installFullscreen();

@@ -43,9 +43,9 @@
 }
 @keyframes title-ink { from { opacity: 0; } to { opacity: 1; } }
 @keyframes title-caret { from { opacity: .8; } to { opacity: 0; } }
-/* Restrict zoom gestures beginning on the player. Native fullscreen remains
-   browser-owned. */
-.viewer,.viewer *{touch-action:pan-x pan-y}
+/* Keep single-finger panning, including inside the dialog and fullscreen. */
+html,body,body *,dialog::backdrop { touch-action:pan-x pan-y; }
+.handheld dialog input { font-size:16px; }
 /* Keep 44px touch targets while removing the toolbar's unused padding. */
 @media(pointer:coarse){
   .player-toolbar{min-height:45px;padding-top:0;padding-bottom:0}
@@ -758,12 +758,3 @@ html.viewer-open, html.viewer-open body {
   html.handheld dialog[open] { visibility:hidden; }
 }
 @keyframes rotation-help { from {opacity:0} to {opacity:1} }
-.rotate-hint {
-  display:inline-flex; align-items:center; gap:7px; padding:0 10px 0 0;
-  color:var(--muted); font:400 12px/1.2 var(--display); white-space:nowrap;
-}
-.rotate-hint svg { width:17px; height:17px; stroke-width:1.55; }
-.touch-wide .rotate-hint { color:#fff; padding:0; }
-@media (max-width:350px) {
-  .rotate-hint { font-size:11px; gap:4px; padding-right:6px; }
-}
