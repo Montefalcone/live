@@ -1,10 +1,17 @@
 @charset "UTF-8";
 @font-face{font-family:"Montserrat";font-style:normal;font-weight:100 900;font-display:swap;src:url('./fonts/Montserrat-variable.woff') format('woff')}
 @font-face{font-family:"Montserrat";font-style:italic;font-weight:100 900;font-display:swap;src:url('./fonts/Montserrat-italic-variable.woff') format('woff')}
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+  src: url('./fonts/BricolageGrotesque.woff2') format('woff2');
+}
 :root{color-scheme:dark;--bg:#101714;--surface:#17211c;--ink:#f4f1e8;--muted:#a7b0a7;--accent:#d4bd88;--line:rgba(221,231,211,.15);font-family:"Montserrat",Arial,sans-serif;font-synthesis:none}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);min-width:280px}button,input{font:inherit}button,a,input,summary{-webkit-tap-highlight-color:transparent}button{cursor:pointer;color:inherit}a{color:inherit;text-decoration:none}button:disabled{cursor:default;opacity:.45}button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:4px}[hidden]{display:none!important}svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}.svg-defs{position:absolute;width:0;height:0;overflow:hidden}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}.skip-link{position:fixed;top:-100px;left:20px;padding:12px 20px;background:var(--ink);color:var(--bg);z-index:100}.skip-link:focus{top:15px}
 .ambient{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 75% 0%,#2d3f3044,transparent 60%),linear-gradient(#101714e8,#101714fa),url('./images/piazza-poster-v2.22.webp') center/cover no-repeat}.page-shell{width:min(1400px,calc(100% - 96px));margin:auto}.site-header{min-height:112px;display:grid;grid-template-columns:minmax(44px,1fr) auto minmax(44px,1fr);align-items:center;border-bottom:1px solid var(--line);gap:24px}.brand-mark{display:flex;align-items:center;justify-self:start}.brand{justify-self:center;text-align:center;display:flex;align-items:center;gap:13px;font-size:15px;letter-spacing:.16em;font-weight:650}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.27em;margin-top:5px}.crest{object-fit:contain;width:40px;height:46px}.header-right{justify-self:end;display:flex;align-items:center;gap:32px}.button{border:1px solid var(--line);background:rgba(255,255,255,.025);border-radius:100px;min-height:44px;padding:11px 19px;display:inline-flex;align-items:center;justify-content:center;gap:9px;font-size:13px;transition:background .15s,border-color .15s}.button:hover{background:#ffffff17;border-color:#a7b0a780}.button svg{width:17px;height:17px}.button-primary{background:var(--ink);color:var(--bg);border-color:var(--ink);padding:13px 23px;font-weight:600}.button-primary:hover{background:#dcd7c9;border-color:#dcd7c9}
-.intro>div:first-child{min-width:0}h1{overflow-wrap:break-word}.intro{font-family:Georgia,"Times New Roman",serif;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:42px 0 28px}h1{font-size:clamp(36px,4.1vw,60px);font-weight:400;letter-spacing:-.045em;line-height:1.12;margin:0}h1 .camera-name{font-weight:400;color:var(--accent)}.local-time{text-align:right;display:grid;gap:7px;padding-bottom:3px;flex-shrink:0}.local-time>span:first-child{font-size:9px;letter-spacing:.18em;color:var(--muted)}.local-time time{font-variant-numeric:tabular-nums;font-size:25px;font-weight:350;letter-spacing:.025em}.local-time>span:last-child{font-size:10px;color:var(--muted)}
+.intro>div:first-child{min-width:0}h1{overflow-wrap:break-word}.intro{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:42px 0 28px}h1{font-size:clamp(36px,4.1vw,60px);font-weight:400;letter-spacing:-.045em;line-height:1.12;margin:0}h1 .camera-name{font-weight:400;color:var(--accent)}.local-time{text-align:right;display:grid;gap:7px;padding-bottom:3px;flex-shrink:0}.local-time>span:first-child{font-size:9px;letter-spacing:.18em;color:var(--muted)}.local-time time{font-variant-numeric:tabular-nums;font-size:25px;font-weight:350;letter-spacing:.025em}.local-time>span:last-child{font-size:10px;color:var(--muted)}
 .player-slot{min-width:0}.viewer{width:100%;max-width:100%;margin-inline:auto;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#080d0a;box-shadow:0 22px 75px #0005;scroll-margin-top:20px}.player-stage{position:relative;aspect-ratio:var(--video-aspect,16/9);isolation:isolate;background:#080d0a;overflow:hidden}.video-surface{position:absolute;width:100%;height:100%;inset:0;margin:auto}.video-surface video{display:block;width:100%;height:100%;object-fit:contain;background:#080d0a}.privacy-artwork{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}.video-topline{position:absolute;z-index:3;top:22px;left:24px;right:24px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}.status-badge{display:inline-flex;align-items:center;gap:8px;padding:8px 10px;border:0;border-radius:4px;background:#080d0a80;backdrop-filter:none;color:#fff;text-shadow:0 1px 5px #000;font-size:9px;font-weight:500;letter-spacing:.17em;max-width:100%}.status-dot,.small-dot{width:6px;height:6px;display:inline-block;border-radius:50%;background:#a8afa9}.status-badge[data-state=playing] .status-dot{background:#ef6b60;box-shadow:0 0 0 4px #ef6b6018}.status-badge:is([data-state=loading],[data-state=buffering]) .status-dot{background:var(--accent)}.player-message{position:absolute;z-index:2;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:65px 24px;background:linear-gradient(#070c0a65,#070c0abf);backdrop-filter:blur(5px)}.player-message h2{font-size:clamp(23px,3vw,38px);font-weight:400;letter-spacing:-.025em;margin:14px 0 9px}.player-message p{font-size:13px;color:#d0d5cd;max-width:380px;line-height:1.65;margin:0 0 22px}.player-message .button{flex-shrink:0}.loading-ring{width:25px;height:25px;border:2px solid #ffffff20;border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite}
 .player-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:1px 12px;background:#17201b;border-top:1px solid var(--line);min-height:40px}.toolbar-group{display:flex;align-items:center;gap:8px}.icon-button{width:40px;height:36px;display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:8px;background:transparent;flex-shrink:0}.icon-button:hover,.icon-button[aria-pressed=true]{background:#ffffff0c;color:var(--accent)}.live-button{display:flex;align-items:center;gap:8px;min-height:36px;border:none;background:transparent;padding:6px 8px;font-size:12px;color:var(--ink)}.live-button:hover{color:var(--accent)}.live-button[data-live=true] .small-dot{background:#ef6b60}.toolbar-separator{height:18px;width:1px;background:var(--line);margin:0 8px}.quality-label{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}.about{border-top:1px solid var(--line);font-size:12px;color:var(--muted);max-width:none;margin-top:18px}.about summary{list-style:none;padding:17px 0;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:25px}.about summary::-webkit-details-marker{display:none}.about summary>span{font-size:20px;line-height:1;transition:transform .28s ease}.about[open]:not([data-expanded=false]) summary>span{transform:rotate(45deg)}.about>div{line-height:1.8;padding:0 0 12px}.about p{margin:0}.about a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}.about-copy{display:grid;gap:12px;width:100%;max-width:none}.about summary{color:var(--ink)}.toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:13px 22px;border-radius:8px;font-size:13px;max-width:calc(100vw - 32px);z-index:70;box-shadow:0 5px 30px #0005}.noscript{padding:18px;background:var(--surface)}dialog{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;max-width:calc(100% - 32px);width:480px;padding:28px}dialog::backdrop{background:#0009;backdrop-filter:blur(4px)}dialog h2{font-size:26px;font-weight:400}dialog p{color:var(--muted);font-size:13px;line-height:1.6}dialog input{display:block;width:100%;padding:12px;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:6px;font-size:12px;margin:20px 0}dialog .dialog-close{position:absolute;right:16px;top:10px;background:none;border:0;font-size:26px;width:40px;height:40px}
 .viewer:fullscreen,.viewer.is-fullscreen-fallback{width:100%;height:100%;border:0;border-radius:0;background:#000;display:flex;flex-direction:column}.viewer:fullscreen .player-stage,.viewer.is-fullscreen-fallback .player-stage{flex:1;aspect-ratio:auto;min-height:0}.viewer:fullscreen .player-toolbar,.viewer.is-fullscreen-fallback .player-toolbar{flex-shrink:0;padding-bottom:max(1px,env(safe-area-inset-bottom))}.viewer.is-fullscreen-fallback{position:fixed;inset:0;z-index:50;height:100dvh}body.fallback-open{overflow:hidden}
@@ -57,19 +64,16 @@
 }
 body { isolation: isolate; }
 html.christmas {
-  --bg: #29151d;
+  --bg: #641c27;
   --surface: #362028;
   --ink: #fff6e9;
-  --muted: #ddcbc2;
-  --accent: #eed29b;
+  --muted: #f0dad0;
+  --accent: #ffdda4;
   --line: rgb(236 205 162 / 27%);
 }
 .christmas .ambient {
   overflow: hidden;
-  background:
-    radial-gradient(ellipse at 2% 28%, #853b4099, transparent 56%),
-    radial-gradient(ellipse at 82% -12%, #a1684766, transparent 53%),
-    linear-gradient(132deg, #5c252d, #401d2a 48%, #22141f 94%);
+  background: linear-gradient(130deg,#873133,#741a27 56%,#621627);
 }
 .christmas .ambient { isolation: isolate; }
 .christmas .snow-light {
@@ -127,7 +131,7 @@ html.christmas {
   --muted: #c7d2c8;
   --accent: #e2c995;
   --line: rgb(225 217 183 / 27%);
-  --serif: Georgia, "Times New Roman", serif;
+  --display: "Bricolage Grotesque", Arial, sans-serif;
 }
 .page-shell {
   width: min(1540px, 91%);
@@ -165,7 +169,7 @@ main { min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
 .intro { display: block; padding: 0; }
 
 
-h1 { font: 400 clamp(32px, 3.2vw, 57px)/1.04 var(--serif); letter-spacing: -.055em; }
+h1 { font: 400 clamp(32px, 3.2vw, 57px)/1.04 var(--display); letter-spacing: -.055em; }
 h1 .camera-name { display: block; white-space: nowrap; color: var(--accent); font-style: italic; }
 .local-time {
   display: grid; grid-template-columns: auto 1fr; align-items: baseline;
@@ -174,12 +178,12 @@ h1 .camera-name { display: block; white-space: nowrap; color: var(--accent); fon
 }
 .local-time > .clock-label:first-child {
   display: block; grid-column: 1 / -1; color: var(--muted);
-  font: 550 .8125rem/1.35 Montserrat, Arial, sans-serif;
+  font: 500 .8125rem/1.35 Montserrat, Arial, sans-serif;
   letter-spacing: .015em;
 }
-.local-time time { font: 400 1.65rem/1 var(--serif); font-variant-numeric: tabular-nums; }
+.local-time time { font: 500 1.5rem/1.1 Montserrat, Arial, sans-serif; letter-spacing: -.025em; font-variant-numeric: tabular-nums; }
 .local-time #localDate {
-  font: 500 .9375rem/1.4 Montserrat, Arial, sans-serif;
+  font: 500 .875rem/1.4 Montserrat, Arial, sans-serif;
   letter-spacing: normal; color: var(--ink);
 }
 .player-slot {
@@ -345,35 +349,52 @@ h1 .camera-name { display: block; white-space: nowrap; color: var(--accent); fon
   }
 }
 
-/* A low winter horizon. Let more of the landscape show as the story folds. */
-.christmas .ambient {
-  background: linear-gradient(155deg,#38101f 8%,#541b28 54%,#240e1a);
-}
+/* Warm lights behind the page. Local shading keeps the text legible. */
 .christmas .winter-evening {
-  position: absolute; inset: -5px;
-  background: url('./images/notte-invernale.webp') center bottom / cover no-repeat;
-  filter: blur(1.25px); opacity: .94;
+  position: absolute; inset: -6px;
+  background: url('./images/luci-di-natale.webp') center / 100% 100% no-repeat;
+  filter: blur(1.7px) saturate(.88) brightness(1.13);
+  opacity: .91;
 }
 .christmas .ambient::before { opacity: .24; }
 .christmas .ambient::after { opacity: .38; }
 .christmas .snow-light {
-  background: linear-gradient(180deg,transparent 58%,#16091618 76%,#160817aa 97%);
+  background:
+    linear-gradient(180deg, #45121baf, transparent 17%, transparent 81%, #39141fbd),
+    radial-gradient(ellipse 42% 42% at 15% 50%, #551220ea 7%, #54121fc5 35%, transparent 85%),
+    linear-gradient(125deg,#6422301f,#5b172855 55%,#44121e5c);
 }
 .christmas .snow-light::after {
   content: ""; position: absolute; inset: 0;
-  background: linear-gradient(transparent 60%,#170815a8 89%); opacity: 0;
+  background: linear-gradient(transparent 46%,#4b0d19e0 83%); opacity: 0;
 }
 .christmas body:has(.about[data-expanded="true"]) .snow-light::after { opacity: 1; }
-@media (orientation: portrait) {
+.christmas .intro { text-shadow: 0 2px 12px #43101b85; }
+.christmas .intro h1 .camera-name { color: #ffe2aa; }
+@media (orientation: portrait), (max-width: 900px) and (min-height: 501px) {
   .christmas .winter-evening {
-    top: 37%; background-position: 92% bottom;
-    mask-image: linear-gradient(transparent, black 31%); filter: blur(1px);
+    background-size: cover;
+    background-position: 9% center;
   }
   .christmas .snow-light {
-    background: linear-gradient(180deg,#29102033 30%,#2b0d1e33 70%,#1d09163b);
+    background:
+      linear-gradient(180deg,#541521a8, #71182849 30%, #5b11267d 72%, #511325ad),
+      radial-gradient(ellipse 58% 28% at 49% 18%, #641323bb 14%, transparent 95%);
   }
   .christmas .snow-light::after {
-    background: linear-gradient(transparent 41%,#20091888 70%,#210c1a8a 87%,#1b09162e);
+    background: linear-gradient(transparent 36%, #541321dd 66%, #4b1120b0 95%);
+  }
+}
+/* Follow the summary even on short screens, independently of the photo crop. */
+@media (orientation: portrait), (max-width: 900px) and (min-height: 501px) {
+  .christmas .village::before {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    z-index: -1;
+    inset: -18px 0 auto -14px;
+    height: 128px;
+    background: radial-gradient(ellipse 75% 55% at 20% 39%, #450d19b8 14%, transparent 93%);
   }
 }
 
@@ -455,7 +476,7 @@ h1 .camera-name { display: block; white-space: nowrap; color: var(--accent); fon
   background: linear-gradient(150deg,#45222a,#24141e); box-shadow: 0 12px 60px #16040ca6;
 }
 .postcard::backdrop { background: #10070cc7; backdrop-filter: blur(7px); }
-.postcard h2 { font: 400 22px/1.3 var(--serif); margin: 0 34px 14px 0; }
+.postcard h2 { font: 500 22px/1.3 var(--display); margin: 0 34px 14px 0; }
 .postcard .dialog-close { top: 8px; right: 8px; }
 .postcard canvas { display: block; width: min(100%, max(170px, calc(74dvh - 180px))); height: auto; margin: 0 auto 15px; box-shadow: 0 3px 14px #17081099; }
 .postcard label { font-size: 12px; font-weight: 550; }
@@ -481,7 +502,7 @@ h1 .camera-name { display: block; white-space: nowrap; color: var(--accent); fon
   .intro .local-time { display:none; }
   .intro h1 { font-size: clamp(33px,10.6vw,57px); letter-spacing: -.042em; line-height: 1.04; }
   .place-kind { display: flex; align-items: center; justify-content: center; gap: 13px; margin-bottom: 5px;
-    color: var(--ink); font: 600 10px/1.25 Montserrat, sans-serif; letter-spacing: .31em; text-indent: .31em; text-transform: uppercase; }
+    color: var(--ink); font: 600 10px/1.25 var(--display); letter-spacing: .31em; text-indent: .31em; text-transform: uppercase; }
   .place-kind::before, .place-kind::after { content: ""; height: 1px; width: 39px; background: linear-gradient(90deg, transparent, var(--accent)); }
   .place-kind::after { transform: scaleX(-1); }
   .intro h1 .camera-name { display: block; }
@@ -601,21 +622,21 @@ h1 .camera-name { display: block; white-space: nowrap; color: var(--accent); fon
   .live-button { font-size: 10px; white-space: nowrap; padding-inline: 2px; }
 }
 
-/* The masthead and the square share the local variable Montserrat. */
+/* Separate the display face from the interface, including the clock. */
 .intro h1 {
-  font-family: Montserrat, Arial, sans-serif;
-  font-size: clamp(24px, 2.98vw, 51px);
-  font-weight: 540;
-  line-height: 1.12;
-  letter-spacing: -.05em;
+  font-family: var(--display);
+  font-size: clamp(24px, 3.32vw, 55px);
+  font-weight: 490;
+  line-height: 1.06;
+  letter-spacing: -.033em;
 }
-.intro h1 .camera-name { font-style: normal; font-weight: 600; }
+.intro h1 .camera-name { font-style: normal; font-weight: 510; }
 @media (orientation: portrait), (max-width: 900px) and (min-height: 501px) {
-  .intro h1 { font-size: clamp(24px, 8.55vw, 49px); line-height: 1.12; letter-spacing: -.046em; }
+  .intro h1 { font-size: clamp(24px, 9.25vw, 53px); line-height: 1.06; letter-spacing: -.028em; }
   .place-kind { margin-bottom: 6px; }
 }
 @media (orientation: portrait) and (max-height: 800px) {
-  .intro h1 { font-size: min(8.35vw, 36px); }
+  .intro h1 { font-size: min(8.86vw, 38px); }
   .place-kind { margin-bottom: 5px; }
 }
 @media (orientation: portrait) and (max-height: 630px) {
