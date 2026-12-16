@@ -68,85 +68,84 @@ export function enhanceDisclosure(details, reducedMotion) {
   let targetOpen = details.open;
   const running = new Set();
 
+  const windowEl = details.querySelector('.about-reveal');
+  const duration = 280;
+
   function stop() {
     for (const effect of running) {
-      effect.onfinish = null;
+      effect.onfinish = effect.oncancel = null;
       effect.cancel();
     }
     running.clear();
   }
 
-  function apply(open) {
-    details.open = open;
+  function apply(open, closing = false) {
+    details.open = open || closing;
     details.dataset.expanded = String(open);
     summary.setAttribute('aria-expanded', String(open));
   }
 
   function settle() {
     stop();
+    delete details.dataset.moving;
     apply(targetOpen);
   }
 
-  function animate(element, frames, duration, done) {
-    const effect = element.animate(frames, {
-      duration, easing: 'cubic-bezier(.22,.74,.28,1)', fill: 'backwards'
+  function animate(element, from, to = 'none') {
+    const effect = element.animate([{transform:from}, {transform:to}], {
+      duration, easing:'cubic-bezier(.22, 1, .36, 1)', fill:'both'
     });
     running.add(effect);
-    effect.onfinish = () => {
-      if (running.delete(effect)) done?.();
-    };
+    effect.oncancel = () => { if (running.has(effect)) settle(); };
+    return effect;
   }
 
-  // Read two layouts per tap. Interpolate only transforms and opacity so the
-  // video, toolbar and privacy canvas resize together without per-frame reflow.
+  // Capture the current screen positions before changing the layout once.
+  // This includes unfinished motion on a quick second tap.
   function move(open) {
     const before = moving.map(el => el.getBoundingClientRect());
-    const cardOffset = card?.offsetTop;
+    const fromCard = card?.getBoundingClientRect();
+    let progress = details.open ? 1 : 0;
+    if (running.size) {
+      const content = copy.getBoundingClientRect();
+      const edge = windowEl.getBoundingClientRect();
+      if (content.height) progress = Math.max(0, Math.min(1, 1 - (content.top - edge.top) / content.height));
+    }
     stop();
-    apply(open);
+    details.dataset.moving = "true";
+    apply(open, !open);
     const after = moving.map(el => el.getBoundingClientRect());
-    const movedCard = card && cardOffset !== card.offsetTop;
-    const duration = open ? 235 : 200;
+    const toCard = card?.getBoundingClientRect();
+    const dy = value => 'translateY(' + value + '%)';
     moving.forEach((el, i) => {
       const a = before[i], b = after[i];
       if (!a.width || !b.width || !a.height || !b.height) return;
-      const dx = a.left - b.left, dy = a.top - b.top;
+      const x = a.left - b.left, y = a.top - b.top;
       const sx = el === village ? 1 : a.width / b.width;
       const sy = el === village ? 1 : a.height / b.height;
-      if (!dx && !dy && sx === 1 && sy === 1) return;
-      animate(el, [
-        { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + sx + ',' + sy + ')' },
-        { transform: 'none' }
-      ], duration);
+      if (x || y || sx !== 1 || sy !== 1) {
+        animate(el, 'translate(' + x + 'px,' + y + 'px) scale(' + sx + ',' + sy + ')');
+      }
     });
-    if (open) animate(copy, [
-      { opacity: 0, transform: 'translateY(-5px)' },
-      { opacity: 1, transform: 'none' }
-    ], duration);
-    if (movedCard) animate(card, [{opacity: 0}, {opacity: 1}], duration);
+    if (fromCard && toCard && toCard.width) {
+      const i = moving.indexOf(village);
+      const delta = (fromCard.top - before[i].top) - (toCard.top - after[i].top);
+      if (delta) animate(card, 'translateY(' + delta + 'px)');
+    }
+    const start = (1 - progress) * 100;
+    animate(copy, dy(start), dy(open ? 0 : 100));
+    const last = animate(windowEl, dy(open ? -start : 100 - start), dy(0));
+    last.onfinish = () => { if (running.has(last)) settle(); };
   }
 
   function setOpen(open, withMotion = true) {
     targetOpen = open;
-    if (!withMotion || reducedMotion.matches || typeof copy.animate !== 'function') {
+    if (!withMotion || reducedMotion.matches || !windowEl || typeof copy.animate !== 'function') {
       settle();
       return;
     }
-    try {
-      if (open === details.open) {
-        // A second tap during the outgoing fade restores the existing text.
-        settle();
-      } else if (open) {
-        move(true);
-      } else {
-        const opacity = doc.defaultView.getComputedStyle(copy).opacity;
-        // Hold any interrupted movement at its current visual position.
-        for (const effect of running) effect.pause();
-        animate(copy, [{opacity}, {opacity: 0}], 70, () => {
-          try { move(false); } catch { settle(); }
-        });
-      }
-    } catch { settle(); }
+    if (!running.size && open === details.open) return;
+    try { move(open); } catch { settle(); }
   }
 
   summary.addEventListener('click', event => {

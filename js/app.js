@@ -1,4 +1,4 @@
-import { playbackPresentation } from './interface.js?v=2.58';
+import { playbackPresentation } from './interface.js?v=2.59';
 import { CAMERA, SHARE_URL } from './config.js?v=2.30';
 import { createPrivacyLayer } from './privacy.js?v=2.47';
 import { PRIVACY_CALIBRATION } from './privacy-calibration.js?v=2.45';

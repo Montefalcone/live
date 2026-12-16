@@ -29,9 +29,10 @@ function disclosureSetup({open = false, reduced = false, supported = true} = {})
   const summary = new EventTarget();
   summary.setAttribute = (attr,value) => {summary[attr]=value;};
   const copy = box('copy');
+  const reveal = box('reveal');
   const details = {
     open, dataset:{}, ownerDocument:doc, parentElement:box('village'),
-    querySelector: s => s === 'summary' ? summary : copy,
+    querySelector: s => s === 'summary' ? summary : s === '.about-reveal' ? reveal : copy,
   };
   const controls = enhanceDisclosure(details, media);
   const click = () => summary.dispatchEvent(new Event('click', {cancelable:true}));
@@ -45,21 +46,25 @@ test('initial open and closed states stay in place without replaying on module l
     assert.equal(summary['aria-expanded'],String(open));
   }
 });
-test('disclosure uses only transforms and opacity and moves the whole player', () => {
+test('the original 280 ms reveal and player use only transforms', () => {
   const {details,animations,click} = disclosureSetup();
   click();
   assert.equal(details.open,true);
   assert.ok(animations.some(fx => fx.name === 'player'));
-  animations.forEach(fx => fx.onfinish());
+  assert.equal(animations.find(a=>a.name==='copy').frames[0].transform,'translateY(100%)');
+  assert.equal(animations.find(a=>a.name==='reveal').frames[0].transform,'translateY(-100%)');
+  animations.at(-1).onfinish();
   click();
   assert.equal(details.open,true);
   animations.at(-1).onfinish();
   assert.equal(details.open,false);
   for (const fx of animations) for (const frame of fx.frames) {
-    assert.ok(Object.keys(frame).every(k => k === 'opacity' || k === 'transform'));
+    assert.deepEqual(Object.keys(frame),['transform']);
+    assert.equal(fx.options.duration,280);
+    assert.equal(fx.options.easing,'cubic-bezier(.22, 1, .36, 1)');
   }
 });
-test('a second tap during closing cancels the fade and ignores its stale callback', () => {
+test('a second tap during closing reverses the reveal and ignores its stale callback', () => {
   const {details,animations,click} = disclosureSetup({open:true});
   click();
   const old = animations.at(-1);
@@ -196,4 +201,14 @@ test('brief buffering retains the current protected frame while prolonged buffer
   }
   assert.deepEqual(playbackPresentation('playing'),
     {showPreview:false,showMessage:false,keepPrivacy:true,showSpinner:false});
+});
+
+test('interrupted closing clears transforms and keeps the requested state',()=>{
+  const {click,animations,details,summary}=disclosureSetup({open:true});
+  click();
+  assert.equal(summary['aria-expanded'],'false');
+  assert.equal(details.open,true);
+  animations[0].oncancel();
+  assert.equal(details.open,false);
+  assert.ok(animations.every(a=>a.cancelled));
 });

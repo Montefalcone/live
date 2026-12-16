@@ -54,10 +54,11 @@ function mobileDevice(nav, coarse) {
   <link rel="preload" href="./assets/fonts/Montserrat-variable-latin.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="./assets/fonts/BricolageGrotesque.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/Montserrat-italic-variable-latin.woff" as="font" type="font/woff" media="(orientation: portrait) and (max-width: 900px)" crossorigin>
-  <link rel="stylesheet" href="./assets/site.css?v=2.58">
-  <script type="module" src="./js/interface.js?v=2.58"></script>
+  <link rel="stylesheet" href="./assets/site.css?v=2.60">
+  <script type="module" src="./js/interface.js?v=2.59"></script>
   <script src="./vendor/hls-1.7.3.min.js" defer></script>
-  <script type="module" src="./js/app.js?v=2.58"></script>
+  <script type="module" src="./js/app.js?v=2.59"></script>
+  <script type="module" src="./js/lanterns.js?v=2.60"></script>
   <script type="module" src="./js/sleigh.js?v=2.47"></script>
   <script type="module" src="./js/cartolina.js?v=2.54"></script>
 </head>
@@ -86,7 +87,155 @@ function mobileDevice(nav, coarse) {
       </defs>
       <rect width="100%" height="100%" fill="url(#paper-repeat)"/>
     </svg>
-    <div class="snow-light"></div><div class="flight" aria-hidden="true">
+    <div class="winter-stars" aria-hidden="true">
+    <svg class="star-defs" focusable="false" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="lantern-halo">
+          <stop stop-color="#fff5c3"/><stop offset=".14" stop-color="#ffc16b" stop-opacity=".73"/>
+          <stop offset=".36" stop-color="#ffa644" stop-opacity=".26"/><stop offset=".68" stop-color="#ff9636" stop-opacity=".07"/><stop offset="1" stop-color="#ffab51" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="brass" x2="1" y2="0">
+          <stop stop-color="#ad5f34"/><stop offset=".32" stop-color="#fff0b1"/><stop offset=".61" stop-color="#df9e48"/><stop offset="1" stop-color="#a34926"/>
+        </linearGradient>
+        <linearGradient id="lit-fold" x2="0" y2="1">
+          <stop stop-color="#fbb55a"/><stop offset=".38" stop-color="#e7953b"/><stop offset=".83" stop-color="#ffe692"/><stop offset="1" stop-color="#fffadf"/>
+        </linearGradient>
+        <linearGradient id="dim-fold" x2="0" y2="1">
+          <stop stop-color="#b35c28"/><stop offset=".46" stop-color="#99411b"/><stop offset="1" stop-color="#ffb249"/>
+        </linearGradient>
+        <g id="lantern-ray">
+          <path d="M0 0V-50L-8-19.31Z" fill="url(#lit-fold)"/>
+          <path d="M0 0V-50L8-19.31Z" fill="url(#dim-fold)"/>
+          <path d="M-8-19.31 0-50 8-19.31M0-50V0" fill="none" stroke="#ffe697" stroke-width=".92"/>
+          <path d="M3.3-26l1.55 5.4-1.55 4.7-1.55-4.7Z" fill="#fff4bc"/>
+          <circle cx="2" cy="-30.5" r="1.1" fill="#fffad5"/>
+          <circle cx="-3.5" cy="-18.5" r="1.23" fill="#fffedc"/>
+        </g>
+        <g id="lantern-star">
+          <circle r="116" fill="url(#lantern-halo)"/>
+          <path d="M-3-50V-54Q0-59 3-54V-50" stroke="#ffdb91" stroke-width="1.4"/>
+          <rect x="-4" y="-52" width="8" height="4" rx="1" fill="url(#brass)"/>
+          <use href="#lantern-ray" transform="rotate(0)"/><use href="#lantern-ray" transform="rotate(45)"/><use href="#lantern-ray" transform="rotate(90)"/><use href="#lantern-ray" transform="rotate(135)"/><use href="#lantern-ray" transform="rotate(180)"/><use href="#lantern-ray" transform="rotate(225)"/><use href="#lantern-ray" transform="rotate(270)"/><use href="#lantern-ray" transform="rotate(315)"/>
+          <circle r="26" fill="url(#lantern-halo)"/>
+          <circle r="10" stroke="#ffe68f" stroke-width="1.6" fill="#ffa447"/>
+          <path d="M0-10C0-5-6-3-6 2A6 6 0 0 0 6 2Q6-2 0-10" fill="#ffffdf"/>
+        </g>
+        <g id="jewel">
+          <circle r="19" fill="url(#lantern-halo)"/>
+          <path d="M0-6Q.5-.6 4.8 0Q.5.6 0 6Q-.5.6-4.8 0Q-.5-.6 0-6" fill="#ffdf91"/>
+          <circle r="1.48" fill="#fffadd"/>
+        </g>
+      </defs>
+    </svg>
+    <div class="light-strand start">
+      <div class="star-anchor" style="--x:8.095%;--drop:80;--brightness:0.51;--flare:36.7%;--phase:-0.55s;--swing:2.04s;--arc:1.55deg;--pulse:4.1s">
+        <div class="star-push"><div class="star-drift">
+          <svg focusable="false" viewBox="-72 0 144 80">
+            <path d="M0 0V68" stroke="#ffd694" stroke-width=".74" stroke-opacity=".62"/>
+            <path d="M0 0V68" stroke="#ffe195" stroke-width="1.45" stroke-dasharray=".9 6.8" opacity=".65"/>
+            <use href="#jewel" transform="translate(0 36) scale(1)"/>
+            <circle cy="63" r="1.7" fill="url(#brass)"/>
+            <use href="#lantern-star" transform="translate(0 80) scale(0.24)"/>
+          </svg>
+        </div></div>
+      </div>
+      <div class="star-anchor" style="--x:20.952%;--drop:139;--brightness:0.78;--flare:76.4%;--phase:-1.28s;--swing:2.53s;--arc:1.9300000000000002deg;--pulse:4.8s">
+        <div class="star-push"><div class="star-drift">
+          <svg focusable="false" viewBox="-72 0 144 139">
+            <path d="M0 0V114" stroke="#ffd694" stroke-width=".74" stroke-opacity=".62"/>
+            <path d="M0 0V114" stroke="#ffe195" stroke-width="1.45" stroke-dasharray=".9 6.8" opacity=".65"/>
+            <use href="#jewel" transform="translate(0 24) scale(1)"/>
+            <use href="#jewel" transform="translate(0 60) scale(0.72)"/>
+            <use href="#jewel" transform="translate(0 93) scale(1)"/>
+            <circle cy="109" r="1.7" fill="url(#brass)"/>
+            <use href="#lantern-star" transform="translate(0 139) scale(0.5)"/>
+          </svg>
+        </div></div>
+      </div>
+      <div class="star-anchor" style="--x:36.667%;--drop:58;--brightness:0.51;--flare:33.6%;--phase:-2.01s;--swing:1.89s;--arc:2.31deg;--pulse:5.5s">
+        <div class="star-push"><div class="star-drift">
+          <svg focusable="false" viewBox="-72 0 144 58">
+            <path d="M0 0V47" stroke="#ffd694" stroke-width=".74" stroke-opacity=".62"/>
+            <path d="M0 0V47" stroke="#ffe195" stroke-width="1.45" stroke-dasharray=".9 6.8" opacity=".65"/>
+            <use href="#jewel" transform="translate(0 23) scale(1)"/>
+            <circle cy="42" r="1.7" fill="url(#brass)"/>
+            <use href="#lantern-star" transform="translate(0 58) scale(0.22)"/>
+          </svg>
+        </div></div>
+      </div>
+      <div class="star-anchor" style="--x:52.857%;--drop:107;--brightness:0.64;--flare:55.0%;--phase:-2.74s;--swing:2.31s;--arc:1.55deg;--pulse:6.2s">
+        <div class="star-push"><div class="star-drift">
+          <svg focusable="false" viewBox="-72 0 144 107">
+            <path d="M0 0V89" stroke="#ffd694" stroke-width=".74" stroke-opacity=".62"/>
+            <path d="M0 0V89" stroke="#ffe195" stroke-width="1.45" stroke-dasharray=".9 6.8" opacity=".65"/>
+            <use href="#jewel" transform="translate(0 33) scale(1)"/>
+            <use href="#jewel" transform="translate(0 69) scale(0.72)"/>
+            <circle cy="84" r="1.7" fill="url(#brass)"/>
+            <use href="#lantern-star" transform="translate(0 107) scale(0.36)"/>
+          </svg>
+        </div></div>
+      </div>
+      <div class="star-anchor" style="--x:72.381%;--drop:47;--brightness:0.48;--flare:27.5%;--phase:-3.47s;--swing:1.81s;--arc:1.9300000000000002deg;--pulse:6.9s">
+        <div class="star-push"><div class="star-drift">
+          <svg focusable="false" viewBox="-72 0 144 47">
+            <path d="M0 0V38" stroke="#ffd694" stroke-width=".74" stroke-opacity=".62"/>
+            <path d="M0 0V38" stroke="#ffe195" stroke-width="1.45" stroke-dasharray=".9 6.8" opacity=".65"/>
+            <use href="#jewel" transform="translate(0 17) scale(1)"/>
+            <circle cy="33" r="1.7" fill="url(#brass)"/>
+            <use href="#lantern-star" transform="translate(0 47) scale(0.18)"/>
+          </svg>
+        </div></div>
+      </div>
+    </div>
+    <div class="light-strand end">
+      <div class="star-anchor" style="--x:8.333%;--drop:65;--brightness:0.47;--flare:33.6%;--phase:-2.86s;--swing:1.94s;--arc:1.55deg;--pulse:4.4s">
+        <div class="star-push"><div class="star-drift">
+          <svg focusable="false" viewBox="-72 0 144 65">
+            <path d="M0 0V54" stroke="#ffd694" stroke-width=".74" stroke-opacity=".62"/>
+            <path d="M0 0V54" stroke="#ffe195" stroke-width="1.45" stroke-dasharray=".9 6.8" opacity=".65"/>
+            <use href="#jewel" transform="translate(0 26) scale(1)"/>
+            <circle cy="49" r="1.7" fill="url(#brass)"/>
+            <use href="#lantern-star" transform="translate(0 65) scale(0.22)"/>
+          </svg>
+        </div></div>
+      </div>
+      <div class="star-anchor" style="--x:21.429%;--drop:128;--brightness:0.64;--flare:73.3%;--phase:-3.59s;--swing:2.46s;--arc:1.9300000000000002deg;--pulse:5.1s">
+        <div class="star-push"><div class="star-drift">
+          <svg focusable="false" viewBox="-72 0 144 128">
+            <path d="M0 0V104" stroke="#ffd694" stroke-width=".74" stroke-opacity=".62"/>
+            <path d="M0 0V104" stroke="#ffe195" stroke-width="1.45" stroke-dasharray=".9 6.8" opacity=".65"/>
+            <use href="#jewel" transform="translate(0 31) scale(1)"/>
+            <use href="#jewel" transform="translate(0 78) scale(0.72)"/>
+            <circle cy="99" r="1.7" fill="url(#brass)"/>
+            <use href="#lantern-star" transform="translate(0 128) scale(0.48)"/>
+          </svg>
+        </div></div>
+      </div>
+      <div class="star-anchor" style="--x:43.095%;--drop:74;--brightness:0.47;--flare:48.9%;--phase:-4.32s;--swing:2.00s;--arc:2.31deg;--pulse:5.8s">
+        <div class="star-push"><div class="star-drift">
+          <svg focusable="false" viewBox="-72 0 144 74">
+            <path d="M0 0V58" stroke="#ffd694" stroke-width=".74" stroke-opacity=".62"/>
+            <path d="M0 0V58" stroke="#ffe195" stroke-width="1.45" stroke-dasharray=".9 6.8" opacity=".65"/>
+            <use href="#jewel" transform="translate(0 26) scale(1)"/>
+            <circle cy="53" r="1.7" fill="url(#brass)"/>
+            <use href="#lantern-star" transform="translate(0 74) scale(0.32)"/>
+          </svg>
+        </div></div>
+      </div>
+      <div class="star-anchor" style="--x:60.476%;--drop:102;--brightness:0.4;--flare:51.9%;--phase:-0.55s;--swing:2.27s;--arc:1.55deg;--pulse:6.5s">
+        <div class="star-push"><div class="star-drift">
+          <svg focusable="false" viewBox="-72 0 144 102">
+            <path d="M0 0V85" stroke="#ffd694" stroke-width=".74" stroke-opacity=".62"/>
+            <path d="M0 0V85" stroke="#ffe195" stroke-width="1.45" stroke-dasharray=".9 6.8" opacity=".65"/>
+            <use href="#jewel" transform="translate(0 20) scale(1)"/>
+            <use href="#jewel" transform="translate(0 55) scale(0.72)"/>
+            <circle cy="80" r="1.7" fill="url(#brass)"/>
+            <use href="#lantern-star" transform="translate(0 102) scale(0.34)"/>
+          </svg>
+        </div></div>
+      </div>
+    </div>
+  </div><div class="snow-light"></div><div class="flight" aria-hidden="true">
   <div class="flight-travel">
     <svg class="flight-team" viewBox="-8 -10 252 83" xmlns="http://www.w3.org/2000/svg" focusable="false">
       <defs>
@@ -176,7 +325,7 @@ function mobileDevice(nav, coarse) {
       </div>
       </div>
       <div class="village">
-      <details class="about" id="aboutVillage"><summary>Scopri Montefalcone <span aria-hidden="true">+</span></summary><div class="about-copy"><p><strong>Montefalcone di Val Fortore</strong> è un comune della provincia di Benevento, situato nell'entroterra campano. Con circa 1.250 abitanti, è il comune più alto della provincia e si distingue per il suo patrimonio storico e paesaggistico.</p><p>Di origini normanne, era conosciuto come <em>Mons Falconis</em>, nome probabilmente legato alla famiglia Falcone. Nel corso dei secoli fu governato da diverse famiglie nobili, tra cui i Mansella, i Caracciolo e i Loffredo. Nel 1439 il castello ospitò il re Alfonso d'Aragona.</p><p>Ancora oggi, il borgo conserva la propria identità storica e le tradizioni locali, testimoniando il ricco patrimonio culturale del Fortore.</p></div></details>
+      <details class="about" id="aboutVillage"><summary>Scopri Montefalcone <span aria-hidden="true">+</span></summary><div class="about-reveal"><div class="about-copy"><p><strong>Montefalcone di Val Fortore</strong> è un comune della provincia di Benevento, situato nell'entroterra campano. Con circa 1.250 abitanti, è il comune più alto della provincia e si distingue per il suo patrimonio storico e paesaggistico.</p><p>Di origini normanne, era conosciuto come <em>Mons Falconis</em>, nome probabilmente legato alla famiglia Falcone. Nel corso dei secoli fu governato da diverse famiglie nobili, tra cui i Mansella, i Caracciolo e i Loffredo. Nel 1439 il castello ospitò il re Alfonso d'Aragona.</p><p>Ancora oggi, il borgo conserva la propria identità storica e le tradizioni locali, testimoniando il ricco patrimonio culturale del Fortore.</p></div></div></details>
         <button type="button" class="postcard-link" id="makeCard" aria-haspopup="dialog" aria-controls="cardDialog" hidden>
           <svg width="26" height="22" viewBox="0 0 28 24" aria-hidden="true"><path d="M2 7h15m8 5v9H2V7l11.5 8L20 10.5M2 21l8-8m15 8-8-8"/><path fill="currentColor" stroke="none" d="M22 0Q22.7 5.3 28 6Q22.7 6.7 22 12Q21.3 6.7 16 6Q21.3 5.3 22 0Z"/></svg>
           <span>Crea <span>la tua </span>cartolina<span> di Natale</span></span>

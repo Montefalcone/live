@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="245" viewBox="0 0 420 245"><defs>
+<radialGradient id="halo">
+ <stop stop-color="#fff5c3" stop-opacity=".85"/><stop offset=".1" stop-color="#ffce73" stop-opacity=".58"/>
+ <stop offset=".33" stop-color="#ffa144" stop-opacity=".25"/><stop offset=".6" stop-color="#ff9636" stop-opacity=".08"/><stop offset="1" stop-color="#ffab51" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="fold" x2="0%" y2="100%"><stop stop-color="#efac55"/><stop offset=".62" stop-color="#ffda88"/><stop offset="1" stop-color="#fffbe0"/></linearGradient>
+<linearGradient id="shade" x2="0%" y2="100%"><stop stop-color="#b9702b"/><stop offset=".62" stop-color="#da843a"/><stop offset="1" stop-color="#ffbb65"/></linearGradient>
+<g id="point">
+ <path d="M0 0L0 -50L-8 -19Z" fill="url(#fold)"/>
+ <path d="M0 0L0 -50L8 -19Z" fill="url(#shade)"/>
+ <path d="M0 -50L8 -19M0 -50L-8 -19M0 0V-50" stroke="#ffe0a2" stroke-width=".58" fill="none"/>
+ <g fill="#fff9cd"><path d="M3 -24l1 4-1 3-1-3z"/><circle cx="2" cy="-29" r=".8"/><circle cx="4.3" cy="-14" r=".84"/>
+ <circle cx="-3.3" cy="-19" r="1"/><circle cx="-2.5" cy="-26" r=".77"/></g>
+</g>
+<g id="star">
+ <circle r="124" fill="url(#halo)"/>
+<use href="#point" transform="rotate(0)"/><use href="#point" transform="rotate(45)"/><use href="#point" transform="rotate(90)"/><use href="#point" transform="rotate(135)"/><use href="#point" transform="rotate(180)"/><use href="#point" transform="rotate(225)"/><use href="#point" transform="rotate(270)"/><use href="#point" transform="rotate(315)"/>
+ <circle r="27" fill="url(#halo)"/><circle r="2" fill="#ffffdd"/>
+</g>
+<g id="light"><circle r="21" fill="url(#halo)"/><circle r="4.8" fill="url(#halo)"/><circle r="1.55" fill="#fff4b6"/></g>
+<g id="glint"><use href="#light"/><path d="M0 -8Q.5 -.4 6 0Q.5 .4 0 8Q-.5 .4 -6 0Q-.5 -.4 0 -8" fill="#fff4b6"/></g>
+</defs><g opacity="0.52"><path stroke="#ffce83" stroke-width=".85" stroke-opacity=".62" d="M34 -1V71"/><use href="#glint" transform="translate(34 39) scale(0.83)"/><circle cx="34" cy="67" r="1.4" fill="#f3b35e"/><use href="#star" transform="translate(34 82) scale(0.22)"/></g><g opacity="0.82"><path stroke="#ffce83" stroke-width=".85" stroke-opacity=".62" d="M88 -1V118"/><use href="#glint" transform="translate(88 25) scale(0.83)"/><use href="#light" transform="translate(88 64) scale(0.78)"/><use href="#glint" transform="translate(88 100) scale(0.83)"/><circle cx="88" cy="114" r="1.4" fill="#f3b35e"/><use href="#star" transform="translate(88 142) scale(0.48)"/></g><g opacity="0.54"><path stroke="#ffce83" stroke-width=".85" stroke-opacity=".62" d="M154 -1V50"/><use href="#glint" transform="translate(154 22) scale(0.83)"/><circle cx="154" cy="46" r="1.4" fill="#f3b35e"/><use href="#star" transform="translate(154 62) scale(0.24)"/></g><g opacity="0.64"><path stroke="#ffce83" stroke-width=".85" stroke-opacity=".62" d="M222 -1V91"/><use href="#glint" transform="translate(222 44) scale(0.83)"/><use href="#light" transform="translate(222 73) scale(0.78)"/><circle cx="222" cy="87" r="1.4" fill="#f3b35e"/><use href="#star" transform="translate(222 108) scale(0.34)"/></g><g opacity="0.5"><path stroke="#ffce83" stroke-width=".85" stroke-opacity=".62" d="M304 -1V38"/><use href="#glint" transform="translate(304 20) scale(0.83)"/><circle cx="304" cy="34" r="1.4" fill="#f3b35e"/><use href="#star" transform="translate(304 46) scale(0.16)"/></g></svg>
